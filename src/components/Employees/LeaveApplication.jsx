@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom';
 import { viewLeaveApplications } from '../../http';
 import Loading from '../Loading';
@@ -14,7 +14,7 @@ const LeaveApplication = () => {
                 "_id":id
             }
             const res = await viewLeaveApplications(obj);
-            setApplication(res.data[0]);
+            setApplication((() => { const payload = res && (res.data ?? res); return Array.isArray(payload) ? payload[0] : payload; })());
         }
         fetchData();
 
@@ -87,3 +87,4 @@ const LeaveApplication = () => {
 }
 
 export default LeaveApplication
+

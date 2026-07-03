@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { viewLeaveApplications } from '../../http';
 import { useSelector } from 'react-redux';
 import { useHistory } from "react-router-dom";
@@ -25,8 +25,7 @@ const LeaveApplications = () => {
 
     const fetchData = async () => {
       const res = await viewLeaveApplications(obj);
-      const { data } = res;
-      setApplications(data);
+      const payload = res && (res.data ?? res); setApplications(Array.isArray(payload) ? payload : []);
     }
     fetchData();
 
@@ -48,8 +47,7 @@ const LeaveApplications = () => {
     }
 
     const res = await viewLeaveApplications(obj);
-    const { data } = res;
-    setApplications(data);
+    const payload = res && (res.data ?? res); setApplications(Array.isArray(payload) ? payload : []);
 
     setAppliedDate("");
     setType("");
@@ -123,7 +121,7 @@ const LeaveApplications = () => {
                   {
                     applications?.map((application, idx) =>
 
-                      <tr className='hover-effect' onClick={() => history.push(`userLeaveApplications/${application._id}`)}>
+                      <tr className='hover-effect' onClick={() => history.push(`userLeaveApplications/${application.id}`)}>
                         <td>{idx + 1}</td>
                         <td>{application.type}</td>
                         <td>{application.title}</td>
@@ -147,3 +145,4 @@ const LeaveApplications = () => {
 }
 
 export default LeaveApplications;
+

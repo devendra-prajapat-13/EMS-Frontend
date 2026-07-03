@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+﻿import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
     isAuth:false,
@@ -29,3 +29,4 @@ export const authSlice = createSlice({
 
 export const {setAuth,setEmail} = authSlice.actions;
 export default authSlice.reducer;
+

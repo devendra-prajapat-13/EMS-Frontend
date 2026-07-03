@@ -1,73 +1,69 @@
-import React, { useEffect, useState } from 'react'
+﻿import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom';
 import { updateLeave, viewLeaves } from '../../http';
 import { toast } from 'react-toastify';
 import Loading from '../Loading';
 
-
-
-
-
-
 const Leave = () => {
     const {id} = useParams();
-    const [application, setApplication] = useState();
+    const [application, setApplication] = useState(null);
 
     useEffect(()=>{
         const fetchData = async () => {
-            const obj = {
-                "_id":id
-            }
+            const obj = { "_id": id };
             const res = await viewLeaves(obj);
-            setApplication(res.data[0]);
+            const payload = res && (res.data ?? res);
+            const app = Array.isArray(payload) ? payload[0] : payload;
+            setApplication(app || null);
         }
         fetchData();
 
-    },[application]);
+    },[id]);
 
     const approveApplication = async() => {
-      console.log(application)
+      if(!application) return;
       if(application.adminResponse==="Approved")
       {
         toast.error("Application already approved");
         return;
       }
-      application["adminResponse"] = "Approved";
-      const res = await updateLeave(id, application);
-      const {success} = res;
+      const updated = { ...application, adminResponse: "Approved" };
+      const res = await updateLeave(id, updated);
+      const success = res && (res.success ?? res);
       if(success) {
         toast.success("Leave Approved");
-        setApplication(application);
+        setApplication(updated);
       }
     }
 
     const rejectApplication = async () => {
-      console.log(application)
+      if(!application) return;
       if(application.adminResponse==="Rejected")
       {
         toast.error("Application already rejected");
         return;
       }
-      application["adminResponse"] = "Rejected";
-      const res = await updateLeave(id, application);
-      const {success} = res;
+      const updated = { ...application, adminResponse: "Rejected" };
+      const res = await updateLeave(id, updated);
+      const success = res && (res.success ?? res);
       if(success) {
         toast.success("Leave Rejected");
-        setApplication(application);
+        setApplication(updated);
       }
     }
     
   return (
     <>
     {
-      application? (<div className="main-content">
-      <section className="section">
+      application ? (
+        <div className="main-content">
+          <section className="section">
               <div className="card">
                 <div className="card-header d-flex justify-content-between">
                   <h4>Application on {application?.appliedDate}</h4>
                 </div>
               </div>
-  
+
               <div className="col-md-9">
                       <table className='table'>
                         <tbody>
@@ -117,15 +113,13 @@ const Leave = () => {
                       </table>
                       <button onClick={approveApplication} className={`${application?.adminResponse==="Approved"?"btn-secondary":"btn-success"} btn btn-lg m-4 btn-icon-split`}>Approve</button>
                       <button onClick={rejectApplication} className={`${application?.adminResponse==="Rejected"?"btn-secondary":"btn-danger"} btn btn-lg m-4 btn-icon-split`}>Reject</button>
-  
+
                     </div>
       </section>
-    </div>)
-    : <Loading/>
-  
+    </div>
+      ) : <Loading/>
     }
     </>
-    
       )
 }
 

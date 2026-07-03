@@ -1,4 +1,4 @@
-import axios from 'axios';
+﻿import axios from 'axios';
 import { toast } from 'react-toastify';
 
 const api = axios.create({
@@ -46,7 +46,8 @@ export const viewAllSalaries = data => api.post('admin/view-all-salary', data);
 //Leader
 export const getMembers_Leader = () => api.get('/leader/team/members');
 export const getTeam_Leader = () => api.get('/leader/team/');
-
+export const getTeamLeaves_Leader = () => api.get('/leader/team/leave-applications');
+export const updateLeave_Leader = (id, data) => api.patch(`/leader/update-leave/${id}`, data);
 
 // Employee
 export const getEmployeeTeam = data => api.get(`/employee/team/${data}`);
@@ -66,3 +67,4 @@ api.interceptors.response.use((response) => {
 })
 
 export default api;
+
