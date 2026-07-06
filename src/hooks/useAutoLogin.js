@@ -32,6 +32,6 @@ export const useAutoLogin = () =>
             }
 
         })();
-    })
+    }, [dispatch])
     return loading;
 }

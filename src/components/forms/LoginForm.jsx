@@ -30,10 +30,15 @@ const LoginForm = () =>
         e.preventDefault();
         const {email,password} = formData;
         if(!email || !password) return toast.error('All Fields Required');
-        const res = await doLogin({email,password});
-        const {success} = res;
-        if(success)
+        try {
+            const res = await doLogin({email,password});
+            const {success} = res;
+            if(!success) return toast.error(res?.message || 'Login failed');
             dispatch(setAuth(res.user));
+        }
+        catch (error) {
+            toast.error('Unable to login. Please check if the backend server is running.');
+        }
     }
 
     return(
