@@ -6,6 +6,7 @@ import Modal from '../../components/modal/Modal';
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { useSelector } from "react-redux";
+import { hasMinLength, isPositiveNumber } from "../../utils/validation";
 
 
 const ApplyForLeave = () => {
@@ -29,6 +30,11 @@ const ApplyForLeave = () => {
         e.preventDefault();
         const { title, type, startDate, endDate, reason, period } = formData;
         if (!title || !type || !startDate || !endDate || !period || !reason) return toast.error('All Field Required');
+        if (type === 'Select') return toast.error('Please select leave type');
+        if (!hasMinLength(title, 3)) return toast.error('Title must be at least 3 characters');
+        if (!isPositiveNumber(period)) return toast.error('Period must be greater than 0');
+        if (new Date(endDate) < new Date(startDate)) return toast.error('End date cannot be before start date');
+        if (!hasMinLength(reason, 3)) return toast.error('Reason must be at least 3 characters');
 
         const d = new Date();
 
@@ -65,7 +71,7 @@ const ApplyForLeave = () => {
                                                 <i className="fas fa-pen"></i>
                                             </div>
                                         </div>
-                                        <input onChange={inputEvent} value={formData.title} type="text" id='title' name='title' className="form-control" />
+                                        <input onChange={inputEvent} value={formData.title} type="text" id='title' name='title' className="form-control" minLength="3" maxLength="50" />
                                     </div>
                                 </div>
 
@@ -87,7 +93,7 @@ const ApplyForLeave = () => {
                                                 <i className="fas fa-pen"></i>
                                             </div>
                                         </div>
-                                        <input onChange={inputEvent} value={formData.period} type="number" id='period' name='period' className="form-control" />
+                                        <input onChange={inputEvent} value={formData.period} type="number" min="1" id='period' name='period' className="form-control" />
                                     </div>
                                 </div>
                                 <div className="form-group col-md-6">
@@ -111,7 +117,7 @@ const ApplyForLeave = () => {
                                                 <i class="fa fa-calendar"></i>
                                             </div>
                                         </div>
-                                        <input onChange={inputEvent} value={formData.endDate} type="date" id="endDate" name="endDate" className="form-control"></input>
+                                        <input onChange={inputEvent} value={formData.endDate} min={formData.startDate} type="date" id="endDate" name="endDate" className="form-control"></input>
 
                                     </div>
                                 </div>
@@ -126,7 +132,7 @@ const ApplyForLeave = () => {
                                                 <i className="fas fa-book"></i>
                                             </div>
                                         </div>
-                                        <input onChange={inputEvent} value={formData.reason} type="text" id='reason' name='reason' className="form-control" />
+                                        <input onChange={inputEvent} value={formData.reason} type="text" id='reason' name='reason' className="form-control" minLength="3" maxLength="150" />
                                     </div>
                                 </div>
 
@@ -144,4 +150,3 @@ const ApplyForLeave = () => {
 }
 
 export default ApplyForLeave;
-

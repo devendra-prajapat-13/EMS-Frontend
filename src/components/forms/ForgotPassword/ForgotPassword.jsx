@@ -3,6 +3,7 @@ import {useSelector,useDispatch} from 'react-redux';
 import { setEmail } from "../../../store/auth-slice";
 import { forgotPassword } from "../../../http";
 import { toast } from "react-toastify";
+import { isValidEmail } from "../../../utils/validation";
 
 const ForgotPassword = ({onNext}) =>
 {
@@ -12,7 +13,8 @@ const ForgotPassword = ({onNext}) =>
     const onSubmit = async (e) =>
     {
         e.preventDefault();
-        if(!emailAddress) return;
+        if(!emailAddress) return toast.error('Email is required');
+        if(!isValidEmail(emailAddress)) return toast.error('Enter a valid email address');
         const res = await forgotPassword({email:emailAddress});
         if(res.success)
         {

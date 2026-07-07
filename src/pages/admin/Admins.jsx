@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import RowAdmin from "../../components/rows/row-admin";
-import { getAdmins } from "../../http";
+import { deleteUser, getAdmins } from "../../http";
+import { confirmDelete } from "../../utils/confirmDialog";
 
 const AdminsPage = () =>
 {
@@ -19,6 +21,22 @@ const AdminsPage = () =>
             }
         })();
     },[])
+
+    const handleDelete = async (admin) => {
+        const confirmed = await confirmDelete({
+            name: admin.name,
+            subject: 'admins',
+            text: `You want to delete!\n${admin.name}\nfrom admins`
+        });
+        if(!confirmed) return;
+        const res = await deleteUser(admin.id);
+        if(res.success) {
+            setUsers((old) => old.filter((user) => user.id !== admin.id));
+            toast.success(res.message);
+        } else {
+            toast.error(res.message || 'Failed to delete admin');
+        }
+    }
 
     return(
         <>
@@ -47,7 +65,7 @@ const AdminsPage = () =>
                         {
                           !loading && users && users.map((data,index)=>
                           {
-                            return <RowAdmin key={index} index={index+1} data={data} />
+                            return <RowAdmin key={data.id || index} index={index+1} data={data} onDelete={handleDelete} />
                           })
                         }
                         </tbody>

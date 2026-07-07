@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import { getTeam, updateTeam } from "../../http";
+import { hasMinLength } from "../../utils/validation";
 
 const EditTeam = () =>
 {
@@ -56,6 +57,8 @@ const EditTeam = () =>
 
         const {name,description} = formData;
         if(!name || !description) return toast.error('All Fields Required');
+        if(!hasMinLength(name, 3)) return toast.error('Team name must be at least 3 characters');
+        if(!hasMinLength(description, 3)) return toast.error('Description must be at least 3 characters');
 
         const fd = new FormData();
         Object.keys(updateFormData).map((key)=>
@@ -116,7 +119,7 @@ const EditTeam = () =>
                                     <i className="fas fa-user"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.name} type="text" id='name' name='name' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.name} type="text" id='name' name='name' className="form-control" minLength="3" maxLength="20"/>
                             </div>
                         </div>
 
@@ -138,7 +141,7 @@ const EditTeam = () =>
                                     <i className="fas fa-file-alt"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.description} type="text" id='description' name='description' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.description} type="text" id='description' name='description' className="form-control" minLength="3" maxLength="150"/>
                             </div>
                         </div>
 

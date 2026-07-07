@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import RowLeader from "../../components/rows/row-leader";
-import { getLeaders } from "../../http";
+import { deleteUser, getLeaders } from "../../http";
+import { confirmDelete } from "../../utils/confirmDialog";
 
 const Leaders = () =>
 {
@@ -18,6 +20,22 @@ const Leaders = () =>
             }
         })();
     },[])
+
+    const handleDelete = async (leader) => {
+        const confirmed = await confirmDelete({
+            name: leader.name,
+            subject: 'leaders',
+            text: `You want to delete!\n${leader.name}\nfrom leaders`
+        });
+        if(!confirmed) return;
+        const res = await deleteUser(leader.id);
+        if(res.success) {
+            setUsers((old) => old.filter((user) => user.id !== leader.id));
+            toast.success(res.message);
+        } else {
+            toast.error(res.message || 'Failed to delete leader');
+        }
+    }
 
     return(
         <>
@@ -47,7 +65,7 @@ const Leaders = () =>
                         {
                           !loading && users && users.map((data,index)=>
                           {
-                            return <RowLeader key={index} index={index+1} data={data} />
+                            return <RowLeader key={data.id || index} index={index+1} data={data} onDelete={handleDelete} />
                           })
                         }
                         </tbody>

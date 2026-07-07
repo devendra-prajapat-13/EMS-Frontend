@@ -2,7 +2,7 @@ import { useSelector } from "react-redux";
 import { NavLink } from "react-router-dom";
 
 
-const RowEmployee = ({index,data}) =>
+const RowEmployee = ({index,data,onDelete}) =>
 {
     const {user} = useSelector(state => state.authSlice); 
     console.log(user)
@@ -33,7 +33,12 @@ const RowEmployee = ({index,data}) =>
             }
             {
                 user.type==="Admin"?
-                (<td><NavLink to={`/employee/${data.id}`} className="btn btn-secondary">Detail</NavLink></td>)
+                (<td>
+                    <div className="table-action-buttons">
+                        <NavLink to={`/employee/${data.id}`} className="btn btn-success">Detail</NavLink>
+                        <button type="button" onClick={() => onDelete(data)} className="btn btn-danger">Delete</button>
+                    </div>
+                </td>)
                 :""
             }
         </tr>

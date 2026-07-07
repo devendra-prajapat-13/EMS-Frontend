@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import { addUser } from "../../http";
 import Modal from '../../components/modal/Modal';
+import { digitsOnly, hasMinLength, isValidEmail, isValidMobile } from "../../utils/validation";
 
 const AddUser = () =>
 {
@@ -13,7 +14,8 @@ const AddUser = () =>
 
     const inputEvent = (e) =>
     {
-        const {name,value} = e.target;
+        const {name} = e.target;
+        const value = name === 'mobile' ? digitsOnly(e.target.value, 10) : e.target.value;
         setFormData((old)=>
         {
             return{
@@ -29,6 +31,10 @@ const AddUser = () =>
         e.preventDefault();
         const {name,email,mobile,password,type,address,profile} = formData;
         if(!name || !email || !mobile || !password || !type || !address) return toast.error('All Field Required');
+        if(!hasMinLength(name, 4)) return toast.error('Name must be at least 4 characters');
+        if(!isValidEmail(email)) return toast.error('Enter a valid email address');
+        if(!isValidMobile(mobile)) return toast.error('Mobile number must be exactly 10 digits');
+        if(!hasMinLength(password, 8)) return toast.error('Password must be at least 8 characters');
         if(!profile) return toast.error('Please choose an image');
         if(type==='Admin' && !showModal) {setShowModal(true); return};
         const fd = new FormData();
@@ -135,7 +141,7 @@ const AddUser = () =>
                                     <i className="fas fa-user"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.name} type="text" id='name' name='name' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.name} type="text" id='name' name='name' className="form-control" minLength="4" maxLength="25" required/>
                             </div>
                         </div>
 
@@ -147,7 +153,7 @@ const AddUser = () =>
                                     <i className="fas fa-envelope"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.email} type="email" id='email' name='email' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.email} type="email" id='email' name='email' className="form-control" required/>
                             </div>
                         </div>
 
@@ -159,7 +165,7 @@ const AddUser = () =>
                                     <i className="fas fa-phone"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.mobile} type="number" id='mobile' name='mobile' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.mobile} type="tel" inputMode="numeric" pattern="[0-9]{10}" maxLength="10" id='mobile' name='mobile' className="form-control" required/>
                             </div>
                         </div>
 
@@ -171,7 +177,7 @@ const AddUser = () =>
                                     <i className="fas fa-lock"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.password} type="password" id='password' name='password' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.password} type="password" id='password' name='password' className="form-control" minLength="8" required/>
                             </div>
                         </div>
 
@@ -192,7 +198,7 @@ const AddUser = () =>
                                     <i className="fas fa-map-marker-alt"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.address} type="text" id='address' name='address' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.address} type="text" id='address' name='address' className="form-control" maxLength="100" required/>
                             </div>
                         </div>
 

@@ -1,8 +1,8 @@
 import { useSelector } from "react-redux";
-import { NavLink } from "react-router-dom"
 import Admin from './Navigation/Admin';
 import Leader from './Navigation/Leader';
 import Employee from './Navigation/Employee';
+import Brand from "./Brand";
 
 const SideBar = () => {
 
@@ -12,10 +12,10 @@ const SideBar = () => {
     <div className="main-sidebar">
       <aside id="sidebar-wrapper">
         <div className="sidebar-brand">
-          <NavLink to="/home">BridgeFix</NavLink>
+          <Brand className="bridgefix-sidebar-brand" />
         </div>
         <div className="sidebar-brand sidebar-brand-sm">
-          <NavLink to="/home">BridgeFix</NavLink>
+          <Brand className="bridgefix-sidebar-brand-sm" compact />
         </div>
         {
           (user.type === 'Admin') ? <Admin /> : (user.type === 'Leader') ? <Leader /> : <Employee />

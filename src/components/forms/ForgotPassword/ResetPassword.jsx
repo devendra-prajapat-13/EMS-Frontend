@@ -3,6 +3,7 @@ import { useHistory } from "react-router";
 import { useSelector } from "react-redux";
 import {resetPassword} from "../../../http/index";
 import { toast } from "react-toastify";
+import { digitsOnly, hasMinLength, isValidEmail } from "../../../utils/validation";
 
 const ResetPassword = () =>
 {
@@ -17,7 +18,8 @@ const ResetPassword = () =>
 
     const inputEvent = (e) =>
     {
-        const {name,value} = e.target;
+        const {name} = e.target;
+        const value = name === 'otp' ? digitsOnly(e.target.value, 6) : e.target.value;
         setFormData((old)=>
         {
             return{
@@ -32,6 +34,9 @@ const ResetPassword = () =>
         e.preventDefault();
         const {email,otp,password} = formData;
         if(!email || !otp || !password) return toast.error('All Fields Required');
+        if(!isValidEmail(email)) return toast.error('Enter a valid email address');
+        if(otp.length < 4) return toast.error('Enter a valid OTP');
+        if(!hasMinLength(password, 8)) return toast.error('Password must be at least 8 characters');
         const res = await resetPassword({email,otp,password});
         console.log(res);
         res.success ? toast.success(res.message) : toast.error(res.message);
@@ -60,7 +65,7 @@ const ResetPassword = () =>
 
                         <div className="form-group">
                             <label for="otp">OTP</label>
-                            <input id="otp" onChange={inputEvent} value={formData.otp} type="number" className="form-control pwstrength" data-indicator="pwindicator" name="otp" tabIndex="2" required/>
+                            <input id="otp" onChange={inputEvent} value={formData.otp} type="tel" inputMode="numeric" maxLength="6" className="form-control pwstrength" data-indicator="pwindicator" name="otp" tabIndex="2" required/>
                             <div id="pwindicator" className="pwindicator">
                             <div className="bar"></div>
                             <div className="label"></div>
@@ -69,7 +74,7 @@ const ResetPassword = () =>
 
                         <div className="form-group">
                             <label for="password">New Password</label>
-                            <input id="password" onChange={inputEvent} value={formData.password} type="password" className="form-control" name="password" tabIndex="2" required/>
+                            <input id="password" onChange={inputEvent} value={formData.password} type="password" minLength="8" className="form-control" name="password" tabIndex="2" required/>
                         </div>
 
                         <div className="form-group">
