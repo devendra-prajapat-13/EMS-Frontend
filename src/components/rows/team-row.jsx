@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 
-const RowTeam = ({index,data}) =>
+const RowTeam = ({index,data,onDelete}) =>
 {
     return(
         <tr>
@@ -20,7 +20,12 @@ const RowTeam = ({index,data}) =>
                 </div> }
             </td>
             <td><div className={`badge ${data.status==='Active' ? 'badge-primary' :'badge-danger'}`}>{data.status}</div></td>
-            <td><NavLink to={`/team/${data.id}`} className="btn btn-secondary">Detail</NavLink></td>
+            <td>
+                <div className="table-action-buttons">
+                    <NavLink to={`/team/${data.id}`} className="btn btn-success">Detail</NavLink>
+                    <button type="button" onClick={() => onDelete(data)} className="btn btn-danger">Delete</button>
+                </div>
+            </td>
         </tr>
     );
 }

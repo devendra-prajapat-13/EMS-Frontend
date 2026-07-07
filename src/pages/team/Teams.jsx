@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import RowTeam from "../../components/rows/team-row";
-import { getTeams } from "../../http";
+import { deleteTeam, getTeams } from "../../http";
 import { setTeam } from "../../store/team-slice";
 import { setTeamMembers } from "../../store/user-slice";
+import { confirmDelete } from "../../utils/confirmDialog";
 
 const Teams = () =>
 {
@@ -24,6 +26,22 @@ const Teams = () =>
             }
         })();
     },[])
+
+    const handleDelete = async (team) => {
+        const confirmed = await confirmDelete({
+            name: team.name,
+            subject: 'teams',
+            text: `You want to delete!\n${team.name}\nfrom teams`
+        });
+        if(!confirmed) return;
+        const res = await deleteTeam(team.id);
+        if(res.success) {
+            setTeams((old) => old.filter((item) => item.id !== team.id));
+            toast.success(res.message);
+        } else {
+            toast.error(res.message || 'Failed to delete team');
+        }
+    }
 
     return(
         <>
@@ -51,7 +69,7 @@ const Teams = () =>
                         {
                           !loading && teams && teams.map((data,index)=>
                           {
-                            return <RowTeam key={index} index={index+1} data={data} />
+                            return <RowTeam key={data.id || index} index={index+1} data={data} onDelete={handleDelete} />
                           })
                         }
                         </tbody>

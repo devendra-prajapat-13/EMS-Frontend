@@ -4,6 +4,7 @@ import HeaderSection from "../../components/HeaderSection";
 import { assignSalary, getEmployees, getLeaders } from "../../http";
 import "react-datepicker/dist/react-datepicker.css";
 import { useSelector } from "react-redux";
+import { hasMinLength, isPositiveNumber } from "../../utils/validation";
 
 
 const AssignSalary = () =>
@@ -41,7 +42,11 @@ const AssignSalary = () =>
     {
         e.preventDefault();
         const {salary, bonus, reasonForBonus} = formData;
+        if(!selectedEmployee) return toast.error('Please select an employee');
         if(!salary || !bonus || !reasonForBonus) return toast.error('All Field Required');
+        if(!isPositiveNumber(salary)) return toast.error('Salary must be greater than 0');
+        if(Number(bonus) < 0) return toast.error('Bonus cannot be negative');
+        if(!hasMinLength(reasonForBonus, 3)) return toast.error('Reason must be at least 3 characters');
         formData["employeeID"] = selectedEmployee;
         const res = await assignSalary(formData);
         const {success} = res;
@@ -86,7 +91,7 @@ const AssignSalary = () =>
                                     <i className="fas fa-pen"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.salary} type="number" id='salary' name='salary' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.salary} type="number" min="1" id='salary' name='salary' className="form-control"/>
                             </div>
                         </div>
 
@@ -98,7 +103,7 @@ const AssignSalary = () =>
                                     <i className="fas fa-pen"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.bonus} type="number" id='bonus' name='bonus' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.bonus} type="number" min="0" id='bonus' name='bonus' className="form-control"/>
                             </div>
                         </div>
                            
@@ -111,7 +116,7 @@ const AssignSalary = () =>
                                     <i className="fas fa-book"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.reasonForBonus} type="text" id='reasonForBonus' name='reasonForBonus' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.reasonForBonus} type="text" id='reasonForBonus' name='reasonForBonus' className="form-control" minLength="3" maxLength="100"/>
                             </div>
                         </div>
 
@@ -129,4 +134,3 @@ const AssignSalary = () =>
 }
 
 export default AssignSalary;
-

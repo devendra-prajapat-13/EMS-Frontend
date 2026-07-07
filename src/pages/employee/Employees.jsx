@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import RowEmployee from "../../components/rows/row-employee";
-import { getEmployees } from "../../http";
+import { deleteUser, getEmployees } from "../../http";
+import { confirmDelete } from "../../utils/confirmDialog";
 
 const Employees = () =>
 {
@@ -18,6 +20,22 @@ const Employees = () =>
             }
         })();
     },[])
+
+    const handleDelete = async (employee) => {
+        const confirmed = await confirmDelete({
+            name: employee.name,
+            subject: 'employees',
+            text: `You want to delete!\n${employee.name}\nfrom employees`
+        });
+        if(!confirmed) return;
+        const res = await deleteUser(employee.id);
+        if(res.success) {
+            setUsers((old) => old.filter((user) => user.id !== employee.id));
+            toast.success(res.message);
+        } else {
+            toast.error(res.message || 'Failed to delete employee');
+        }
+    }
 
     return(
         <>
@@ -47,7 +65,7 @@ const Employees = () =>
                         {
                           !loading && users && users.map((data,index)=>
                           {
-                            return <RowEmployee key={index} index={index+1} data={data} />
+                            return <RowEmployee key={data.id || index} index={index+1} data={data} onDelete={handleDelete} />
                           })
                         }
                         </tbody>

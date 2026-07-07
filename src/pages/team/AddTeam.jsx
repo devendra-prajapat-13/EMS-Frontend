@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import { addTeam } from "../../http";
+import { hasMinLength } from "../../utils/validation";
 
 const AddTeam = () =>
 {
@@ -27,6 +28,8 @@ const AddTeam = () =>
 
         const {name,description} = formData;
         if(!name || !description) return toast.error('All Field Required');;
+        if(!hasMinLength(name, 3)) return toast.error('Team name must be at least 3 characters');
+        if(!hasMinLength(description, 3)) return toast.error('Description must be at least 3 characters');
 
         const fd = new FormData();
         Object.keys(formData).map((key)=>
@@ -81,7 +84,7 @@ const AddTeam = () =>
                                     <i className="fas fa-user"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.name} type="text" id='name' name='name' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.name} type="text" id='name' name='name' className="form-control" minLength="3" maxLength="20" required/>
                             </div>
                         </div>
 
@@ -93,7 +96,7 @@ const AddTeam = () =>
                                     <i className="fas fa-file-alt"></i>
                                 </div>
                                 </div>
-                                <input onChange={inputEvent} value={formData.description} type="text" id='description' name='description' className="form-control"/>
+                                <input onChange={inputEvent} value={formData.description} type="text" id='description' name='description' className="form-control" minLength="3" maxLength="150" required/>
                             </div>
                         </div>
 

@@ -3,6 +3,168 @@ body{
     background-color: #fafdfb !important;
 }
 
+.bridgefix-brand {
+    align-items: center;
+    color: #1f2937 !important;
+    display: inline-flex;
+    font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+    font-weight: 700;
+    gap: 10px;
+    justify-content: center;
+    line-height: 1;
+    text-decoration: none !important;
+}
+
+.bridgefix-logo-frame {
+    align-items: center;
+    background: transparent !important;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 42px;
+    justify-content: center;
+    overflow: hidden;
+    width: 42px;
+}
+
+.bridgefix-logo {
+    background: transparent !important;
+    display: block;
+    height: 100%;
+    mix-blend-mode: multiply;
+    object-fit: contain;
+    width: 100%;
+}
+
+.bridgefix-wordmark {
+    color: #101828;
+    display: inline-flex;
+    flex-direction: column;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.08;
+    text-align: center;
+}
+
+.bridgefix-wordmark span {
+    display: block;
+}
+
+.bridgefix-wordmark span:last-child {
+    font-size: 0.72em;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+}
+
+.bridgefix-login-brand {
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bridgefix-login-brand .bridgefix-logo-frame {
+    height: 96px;
+    width: 96px;
+}
+
+.bridgefix-login-brand .bridgefix-wordmark {
+    color: #34395e;
+    font-size: 25px;
+    gap: 5px;
+}
+
+.main-sidebar .sidebar-brand a.bridgefix-sidebar-brand {
+    align-items: center;
+    gap: 20px;
+    height: 100%;
+    justify-content: flex-start;
+    letter-spacing: 0;
+    padding: 0 20px;
+    text-transform: none;
+    width: 100%;
+}
+
+.bridgefix-sidebar-brand .bridgefix-logo-frame {
+    height: 28px;
+    width: 28px;
+}
+
+.bridgefix-sidebar-brand .bridgefix-wordmark {
+    align-items: flex-start;
+    font-size: 16px;
+    text-align: left;
+}
+
+.main-sidebar .sidebar-brand a.bridgefix-sidebar-brand-sm {
+    height: 100%;
+    width: 100%;
+}
+
+.bridgefix-sidebar-brand-sm .bridgefix-logo-frame {
+    height: 34px;
+    width: 34px;
+}
+
+.bridgefix-login-card .card-header {
+    min-height: 48px;
+    padding: 14px 25px 8px;
+}
+
+.bridgefix-login-card .card-header h4 {
+    margin-bottom: 0;
+}
+
+.bridgefix-login-card .card-body {
+    padding-top: 12px;
+}
+
+.dashboard-count-link {
+    color: inherit;
+    display: block;
+    text-decoration: none !important;
+}
+
+.dashboard-count-link:hover {
+    color: inherit;
+    transform: translateY(-2px);
+}
+
+.dashboard-count-link .card {
+    cursor: pointer;
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.dashboard-count-link:hover .card {
+    box-shadow: 0 8px 20px rgba(103, 119, 239, 0.16);
+}
+
+.table-action-buttons {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 150px;
+}
+
+.table-action-buttons .btn {
+    flex: 1 1 68px;
+    margin: 0;
+    min-width: 68px;
+    padding-left: 12px;
+    padding-right: 12px;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .table-action-buttons {
+        min-width: 96px;
+    }
+
+    .table-action-buttons .btn {
+        flex-basis: 100%;
+        width: 100%;
+    }
+}
+
 .modal-social{
     /* background-color: red !important; */
     z-index: 2000;

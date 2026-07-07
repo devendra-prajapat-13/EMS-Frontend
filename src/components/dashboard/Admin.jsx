@@ -22,10 +22,10 @@ const Admin = () =>
 
     return(
         <div className="row">
-            <CountsCard title='Total Employee' icon='fa-user' count={employee}/>
-            <CountsCard title='Total Leader' icon='fa-user' count={leader}/>
-            <CountsCard title='Total Admin' icon='fa-user' count={admin}/>
-            <CountsCard title='Total Team' icon='fa-user' count={team}/>
+            <CountsCard title='Total Employee' icon='fa-user' count={employee} to='/employees'/>
+            <CountsCard title='Total Leader' icon='fa-user' count={leader} to='/leaders'/>
+            <CountsCard title='Total Admin' icon='fa-user' count={admin} to='/admins'/>
+            <CountsCard title='Total Team' icon='fa-user' count={team} to='/teams'/>
         </div>
     )
 }
