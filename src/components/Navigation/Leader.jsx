@@ -7,6 +7,7 @@ const Leader = () =>
       <li><NavLink className="nav-link" to="/members"><i className="fas fa-fire"></i> <span>Members</span></NavLink></li>
       <li><NavLink className="nav-link" to="/userAttendance"><i className="fas fa-user"></i> <span>Attendance</span></NavLink></li>
       <li><NavLink className="nav-link" to="/applyforleave"><i className="fas fa-pen"></i> <span>Apply For Leave</span></NavLink></li>
+      <li><NavLink className="nav-link" to="/applyforwfh"><i className="fas fa-laptop-house"></i> <span>Apply WFH</span></NavLink></li>
       <li><NavLink className="nav-link" to="/userLeaveApplications"><i className="fas fa-book"></i> <span>My Leave Applications</span></NavLink></li>
       <li><NavLink className="nav-link" to="/leader/leaves"><i className="fas fa-check-circle"></i> <span>Team Leave Approvals</span></NavLink></li>
       <li><NavLink className="nav-link" to="/userSalary"><i class="fas fa-piggy-bank"></i> <span>Salary</span></NavLink></li>

@@ -1,16 +1,78 @@
 import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux";
 import { useHistory } from "react-router";
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { dLogout } from "../http";
 import { setAuth } from "../store/auth-slice";
 
+const getPageTitle = (pathname) => {
+    const routes = [
+        { pattern: /^\/home$/, title: 'Dashboard' },
+        { pattern: /^\/employees$/, title: 'Employees' },
+        { pattern: /^\/leaders$/, title: 'Leaders' },
+        { pattern: /^\/admins$/, title: 'Admins' },
+        { pattern: /^\/teams$/, title: 'Teams' },
+        { pattern: /^\/adduser$/, title: 'Add User' },
+        { pattern: /^\/addteam$/, title: 'Add Team' },
+        { pattern: /^\/attendance$/, title: 'Attendance' },
+        { pattern: /^\/leaves$/, title: 'Leaves' },
+        { pattern: /^\/assignSalary$/, title: 'Assign Salary' },
+        { pattern: /^\/salaries$/, title: 'Salaries' },
+        { pattern: /^\/payroll$/, title: 'Payroll' },
+        { pattern: /^\/members$/, title: 'Members' },
+        { pattern: /^\/leader\/leaves$/, title: 'Team Leaves' },
+        { pattern: /^\/leave\/.+$/, title: 'Leave Detail' },
+        { pattern: /^\/leader\/leave\/.+$/, title: 'Leave Detail' },
+        { pattern: /^\/employee\/.+$/, title: 'Employee Detail' },
+        { pattern: /^\/leader\/.+$/, title: 'Leader Detail' },
+        { pattern: /^\/admin\/.+$/, title: 'Admin Detail' },
+        { pattern: /^\/team\/.+$/, title: 'Team Detail' },
+        { pattern: /^\/edituser\/.+$/, title: 'Edit User' },
+        { pattern: /^\/editteam\/.+$/, title: 'Edit Team' },
+        { pattern: /^\/salary\/.+$/, title: 'Salary Detail' },
+        { pattern: /^\/dashboardEmployee$/, title: 'Dashboard' },
+        { pattern: /^\/userTeams$/, title: 'Teams' },
+        { pattern: /^\/userAttendance$/, title: 'Attendance' },
+        { pattern: /^\/applyforleave$/, title: 'Apply Leave' },
+        { pattern: /^\/applyforwfh$/, title: 'Apply WFH' },
+        { pattern: /^\/userSalary$/, title: 'Salary' },
+        { pattern: /^\/userLeaveApplications$/, title: 'Leave Applications' },
+    ];
+
+    const match = routes.find((route) => route.pattern.test(pathname));
+    return match ? match.title : 'Dashboard';
+}
 
 const Navigation = () =>
 {
     const {name,image} = useSelector((state)=>state.authSlice.user);
     const dispatch = useDispatch();
     const history = useHistory();
+    const { pathname } = useLocation();
+    const pageTitle = getPageTitle(pathname);
+
+    const toggleSidebar = () =>
+    {
+        const body = document.body;
+        body.classList.remove('search-show', 'search-gone');
+
+        if(window.innerWidth <= 1024)
+        {
+            if(body.classList.contains('sidebar-show'))
+            {
+                body.classList.remove('sidebar-show');
+                body.classList.add('sidebar-gone');
+            }
+            else
+            {
+                body.classList.remove('sidebar-gone');
+                body.classList.add('sidebar-show');
+            }
+            return;
+        }
+
+        body.classList.toggle('sidebar-mini');
+    }
 
     const logout = async () =>
     {
@@ -24,17 +86,19 @@ const Navigation = () =>
 
         <div className="navbar-bg"></div>
             <nav className="navbar navbar-expand-lg main-navbar">
-                <form className="form-inline mr-auto">
+                <div className="form-inline mr-auto navbar-left-content">
                 <ul className="navbar-nav mr-3">
-                    <li><NavLink to='/' id='sidebarCollapse' data-toggle="sidebar" className="nav-link nav-link-lg"><i className="fas fa-bars"></i></NavLink></li>
-                    <li><NavLink to='/' data-toggle="search" className="nav-link nav-link-lg d-sm-none"><i className="fas fa-search"></i></NavLink></li>
+                    <li>
+                        <button type="button" id='sidebarCollapse' onClick={toggleSidebar} className="nav-link nav-link-lg navbar-icon-button" aria-label="Toggle sidebar">
+                            <i className="fas fa-bars"></i>
+                        </button>
+                    </li>
                 </ul>
-                <div className="search-element">
-                    <input className="form-control" type="search" placeholder="Search" aria-label="Search" data-width="250"/>
-                    <button className="btn" type="submit"><i className="fas fa-search"></i></button>
-                    
+                <div className="navbar-page-context">
+                    <div className="navbar-page-title">{pageTitle}</div>
+                    <div className="navbar-page-breadcrumb">Dashboard / {pageTitle}</div>
                 </div>
-                </form>
+                </div>
                 <ul className="navbar-nav navbar-right">
                 <li className="dropdown dropdown-list-toggle"><a href='#' data-toggle="dropdown" className="nav-link notification-toggle nav-link-lg beep"><i className="far fa-bell"></i></a>
                     <div className="dropdown-menu dropdown-list dropdown-menu-right">

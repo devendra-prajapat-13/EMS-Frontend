@@ -11,8 +11,8 @@ const LeaveView = () => {
   const [appliedDate, setAppliedDate] = useState();
   const [applications, setApplications] = useState();
   const history = useHistory();
-  const [employees, setEmployees] = useState();
-  const [employeeMap, setEmployeeMap] = useState();
+  const [employees, setEmployees] = useState([]);
+  const [employeeMap, setEmployeeMap] = useState({});
   const [selectedEmployee, setSelectedEmployee] = useState();
 
   useEffect(() => {
@@ -20,17 +20,18 @@ const LeaveView = () => {
     let empObj = {};
     const fetchData = async () => {
       const res = await viewLeaves({});
-      const { data } = res;
-      setApplications(data);
+      setApplications(res?.data || []);
     }
 
     const fetchEmployees = async () => {
       const emps = await getEmployees();
       const leaders = await getLeaders();
-      emps.data.forEach(employee => empObj[employee.id] = [employee.name, employee.email]);
-      leaders.data.forEach(leader => empObj[leader.id] = [leader.name, leader.email]);
+      const employeeList = emps?.data || [];
+      const leaderList = leaders?.data || [];
+      employeeList.forEach(employee => empObj[employee.id] = [employee.name, employee.email]);
+      leaderList.forEach(leader => empObj[leader.id] = [leader.name, leader.email]);
       setEmployeeMap(empObj);
-      setEmployees([...emps.data, ...leaders.data]);
+      setEmployees([...employeeList, ...leaderList]);
     }
 
     fetchData();
@@ -60,8 +61,7 @@ const LeaveView = () => {
     console.log(obj);
 
     const res = await viewLeaves(obj);
-    const { data } = res;
-    setApplications(data);
+    setApplications(res?.data || []);
 
     setAppliedDate("");
     setType("");
@@ -91,7 +91,7 @@ const LeaveView = () => {
                   >
                     <option value="">Employees</option>
                     {employees?.map((employee) => (
-                      <option key={employee._id} value={employee.id}>
+                      <option key={employee.id} value={employee.id}>
                         {employee.name}
                       </option>
                     ))}
@@ -101,16 +101,19 @@ const LeaveView = () => {
                 <div className="form-group col-md-2">
                   <label>Leave Type</label>
                   <select name='type' onChange={(e) => setType(e.target.value)} className="form-control select2">
-                    <option>Select</option>
+                    <option value="">Select</option>
+                    <option>Paid Leave</option>
+                    <option>Unpaid Leave</option>
                     <option>Sick Leave</option>
                     <option>Casual Leave</option>
                     <option>Emergency Leave</option>
+                    <option>Work From Home</option>
                   </select>
                 </div>
                 <div className="form-group col-md-2">
                   <label>Status</label>
                   <select name='type' onChange={(e) => setStatus(e.target.value)} className="form-control select2">
-                    <option>Select</option>
+                    <option value="">Select</option>
                     <option>Pending</option>
                     <option>Approved</option>
                     <option>Rejected</option>
@@ -151,12 +154,12 @@ const LeaveView = () => {
 
                 <tbody className="sidebar-wrapper">
                   {
-                    applications?.map((application, idx) =>
+                    applications?.filter((application) => employeeMap[application.applicantID])?.map((application, idx) =>
 
-                      <tr className='hover-effect' onClick={() => history.push(`leaves/${application.id}`)}>
+                      <tr key={application.id || idx} className='hover-effect' onClick={() => history.push(`leaves/${application.id}`)}>
                         <td>{idx + 1}</td>
-                        <td>{employeeMap && employeeMap[application.applicantID][0]}</td>
-                        <td>{employeeMap && employeeMap[application.applicantID][1]}</td>
+                        <td>{employeeMap[application.applicantID][0]}</td>
+                        <td>{employeeMap[application.applicantID][1]}</td>
                         <td>{application.type}</td>
                         <td>{application.title}</td>
                         <td>{application.appliedDate}</td>

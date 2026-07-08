@@ -3,11 +3,13 @@ import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import { addUser } from "../../http";
 import Modal from '../../components/modal/Modal';
-import { digitsOnly, hasMinLength, isValidEmail, isValidMobile } from "../../utils/validation";
+import { digitsOnly, hasMinLength, isValidEmail, isValidImageFile, isValidMobile } from "../../utils/validation";
+
+const DEFAULT_USER_IMAGE = '/assets/icons/user.png';
 
 const AddUser = () =>
 {
-    const [imagePreview, setImagePreview] = useState('/assets/icons/user.png');
+    const [imagePreview, setImagePreview] = useState(DEFAULT_USER_IMAGE);
     const initialState = {name:'',email:'',mobile:'',password:'',type:'Employee',address:'',profile:'',adminPassword:''}
     const [formData,setFormData] = useState(initialState);
     const [showModal,setShowModal] = useState(false);
@@ -36,6 +38,7 @@ const AddUser = () =>
         if(!isValidMobile(mobile)) return toast.error('Mobile number must be exactly 10 digits');
         if(!hasMinLength(password, 8)) return toast.error('Password must be at least 8 characters');
         if(!profile) return toast.error('Please choose an image');
+        if(!isValidImageFile(profile)) return toast.error('Only JPG or PNG images up to 2MB are allowed');
         if(type==='Admin' && !showModal) {setShowModal(true); return};
         const fd = new FormData();
         Object.keys(formData).map((key)=>
@@ -49,13 +52,22 @@ const AddUser = () =>
             toast.success(message)
             setShowModal(false);
             setFormData({...initialState});
-            setImagePreview('/assets/icons/user.png');
+            setImagePreview(DEFAULT_USER_IMAGE);
         }
     }
 
     const captureImage = (e) =>
     {
         const file = e.target.files[0];
+        if(!file) return;
+        if(!isValidImageFile(file))
+        {
+            e.target.value = '';
+            setFormData((old)=> ({...old, profile:''}));
+            setImagePreview(DEFAULT_USER_IMAGE);
+            return toast.error('Only JPG or PNG images up to 2MB are allowed');
+        }
+
         setFormData((old)=>
         {
             return{
@@ -83,7 +95,7 @@ const AddUser = () =>
                 <div className="row"  style={{margin:'20px'}}>
                     <div className="col col-md-4">
                         <div className="input-group justify-content-center text-center">
-                            <img className='rounded' src={imagePreview} width='120' alt="" /> 
+                            <img className='form-image-preview' src={imagePreview} width='120' alt="User preview" /> 
                         </div>
                     </div>
                     <div className="col col-md-8">
@@ -129,7 +141,7 @@ const AddUser = () =>
                         <div className="form-group col-md-12 text-center">
                             <div className="input-group justify-content-center">
                                 <input type="file" id='profile' name='profile' className="form-control d-none" onChange={captureImage} accept="image/*" />
-                                <label htmlFor='profile'> <img className='rounded' src={imagePreview} width='120' alt="" /> </label>
+                                <label htmlFor='profile' className="image-preview-label"> <img className='form-image-preview' src={imagePreview} alt="User preview" /> </label>
                             </div>
                         </div>
 

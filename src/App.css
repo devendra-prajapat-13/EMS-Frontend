@@ -84,8 +84,8 @@ body{
 }
 
 .bridgefix-sidebar-brand .bridgefix-logo-frame {
-    height: 28px;
-    width: 28px;
+    height: 34px;
+    width: 34px;
 }
 
 .bridgefix-sidebar-brand .bridgefix-wordmark {
@@ -100,8 +100,8 @@ body{
 }
 
 .bridgefix-sidebar-brand-sm .bridgefix-logo-frame {
-    height: 34px;
-    width: 34px;
+    height: 38px;
+    width: 38px;
 }
 
 .bridgefix-login-card .card-header {
@@ -137,6 +137,51 @@ body{
     box-shadow: 0 8px 20px rgba(103, 119, 239, 0.16);
 }
 
+.navbar-left-content {
+    align-items: center;
+    display: flex;
+    min-width: 0;
+}
+
+.navbar-icon-button {
+    background: transparent;
+    border: 0;
+    color: #fff;
+}
+
+.navbar-icon-button:focus {
+    outline: none;
+}
+
+.navbar-page-context {
+    color: #fff;
+    min-width: 0;
+}
+
+.navbar-page-title {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.navbar-page-breadcrumb {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-top: 3px;
+}
+
+@media (max-width: 575.98px) {
+    .navbar-page-title {
+        font-size: 15px;
+    }
+
+    .navbar-page-breadcrumb {
+        display: none;
+    }
+}
+
 .table-action-buttons {
     align-items: center;
     display: flex;
@@ -147,11 +192,103 @@ body{
 
 .table-action-buttons .btn {
     flex: 1 1 68px;
+    font-weight: 700;
     margin: 0;
     min-width: 68px;
     padding-left: 12px;
     padding-right: 12px;
     white-space: nowrap;
+}
+
+.btn.table-action-detail {
+    background-color: #6c757d !important;
+    border-color: #6c757d !important;
+    box-shadow: none;
+    color: #fff !important;
+}
+
+.btn.table-action-detail:hover,
+.btn.table-action-detail:focus {
+    background-color: #5a6268 !important;
+    border-color: #545b62 !important;
+    color: #fff !important;
+}
+
+.btn.table-action-delete {
+    background-color: #6777ef !important;
+    border-color: #6777ef !important;
+    box-shadow: 0 3px 8px rgba(103, 119, 239, 0.22);
+    color: #fff !important;
+    font-weight: 700;
+}
+
+.btn.table-action-delete:hover,
+.btn.table-action-delete:focus {
+    background-color: #5363e6 !important;
+    border-color: #5363e6 !important;
+    color: #fff !important;
+}
+
+.btn.table-action-icon {
+    align-items: center;
+    display: inline-flex;
+    height: 36px;
+    justify-content: center;
+    min-width: 38px;
+    padding: 0 11px;
+}
+
+.team-name-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 8px 14px !important;
+    white-space: nowrap;
+}
+
+.attendance-filter-row {
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+@media (max-width: 767.98px) {
+    .attendance-filter-row {
+        flex-direction: column;
+    }
+
+    .attendance-filter-row .col {
+        max-width: 100%;
+        width: 100%;
+    }
+}
+
+.image-preview-label {
+    display: inline-flex;
+    margin-bottom: 0;
+}
+
+.form-image-preview {
+    background-color: #f8f9fa;
+    border: 1px solid #e4e6fc;
+    border-radius: 50% !important;
+    cursor: pointer;
+    display: block;
+    height: 120px !important;
+    max-height: 120px;
+    max-width: 120px;
+    min-height: 120px;
+    min-width: 120px;
+    object-fit: cover !important;
+    padding: 4px;
+    width: 120px !important;
+}
+
+.table-avatar img,
+.avatar img.avatar,
+.avatar.avatar-sm,
+.avatar-sm {
+    object-fit: cover;
 }
 
 @media (max-width: 575.98px) {

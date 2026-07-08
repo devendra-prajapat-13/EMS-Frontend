@@ -12,30 +12,18 @@ const AttendanceView = () => {
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedDay, setSelectedDay] = useState('');
   const [attendance, setAttendance] = useState();
-  const [employeeMap, setEmployeeMap] = useState();
-  const [employees, setEmployees] = useState();
-  const [selectedEmployee, setSelectedEmployee] = useState();
+  const [employeeMap, setEmployeeMap] = useState({});
+  const [employees, setEmployees] = useState([]);
+  const [selectedEmployee, setSelectedEmployee] = useState('');
 
-  const years = [2020,2021,2022, 2023, 2024]; // Customize this as needed
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: currentYear - 2020 + 1 }, (_, index) => 2020 + index);
   const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
-  const monthDays = {
-    "January": 31,
-    "February": 28,
-    "March": 31,
-    "April": 30,
-    "May": 31,
-    "June": 30,
-    "July": 31,
-    "August": 31,
-    "September": 30,
-    "October": 31,
-    "November": 30,
-    "December": 31,
-  }
-  const numOfDays = monthDays[selectedMonth];
+  const selectedMonthNumber = selectedMonth ? months.findIndex(month => month===selectedMonth)+1 : '';
+  const numOfDays = selectedMonthNumber ? new Date(Number(selectedYear) || currentYear, selectedMonthNumber, 0).getDate() : 0;
   const days = Array.from({ length: numOfDays }, (_, index) => index + 1);
 
   useEffect(()=>{
@@ -48,18 +36,15 @@ const AttendanceView = () => {
     let empObj = {};
     const fetchData = async () => {
       const res = await getAttendance(obj);
-      
-      const {data} = res;
-      console.log(data)
-      setAttendance(data);
+      setAttendance(res?.data || []);
     } 
     const fetchEmployees = async () => {
         const emps = await getEmployees();
         const leaders = await getLeaders();
-        emps.data.forEach(employee => empObj[employee.id] = [employee.name, employee.email]);
-        leaders.data.forEach(leader => empObj[leader.id] = [leader.name, leader.email]);
+        emps?.data?.forEach(employee => empObj[employee.id] = [employee.name, employee.email]);
+        leaders?.data?.forEach(leader => empObj[leader.id] = [leader.name, leader.email]);
         setEmployeeMap(empObj);
-        setEmployees([...emps.data,...leaders.data]);
+        setEmployees([...(emps?.data || []), ...(leaders?.data || [])]);
         
     }
     fetchEmployees();
@@ -80,7 +65,7 @@ const AttendanceView = () => {
         obj["year"] = selectedYear;
       }
       if(selectedMonth){
-        obj["month"] = months.findIndex(month => month===selectedMonth)+1;
+        obj["month"] = selectedMonthNumber;
       }
       if(selectedDay){
         obj["date"] = selectedDay;
@@ -89,9 +74,10 @@ const AttendanceView = () => {
       console.log(obj);
 
       const res = await getAttendance(obj);
-      const {data} = res;
-      setAttendance(data);
+      setAttendance(res?.data || []);
   }
+  const getEmployeeInfo = (employeeID) => employeeMap[employeeID] || ['Unknown Employee', 'Email not available'];
+
   return (
     <>
     {
@@ -104,7 +90,7 @@ const AttendanceView = () => {
                 </div>
               </div>
         
-        <div className="d-flex justify-content-center w-100">
+        <div className="attendance-filter-row d-flex justify-content-center w-100">
   
         <div className="col">
           <select
@@ -113,8 +99,8 @@ const AttendanceView = () => {
             onChange={(e) => setSelectedEmployee(e.target.value)}
           >
             <option value="">Employees</option>
-            {employees?.map((employee) => (
-              <option key={employee._id} value={employee.id}>
+            {employees.map((employee) => (
+              <option key={employee.id} value={employee.id}>
                 {employee.name}
               </option>
             ))}
@@ -176,22 +162,28 @@ const AttendanceView = () => {
                     <th>Email</th>
                     <th>Date</th>
                     <th>Day</th>
+                    <th>Mode</th>
+                    <th>Distance</th>
                     <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                {
   
-                attendance?.map((attendance,idx) => 
-                <tr> 
+                attendance?.filter((attendance) => employeeMap[attendance.employeeID])?.map((attendance,idx) => {
+                const [employeeName, employeeEmail] = getEmployeeInfo(attendance.employeeID);
+                return (
+                <tr key={attendance._id || idx}> 
                 <td>{idx+1}</td> 
-                <td>{employeeMap && employeeMap[attendance.employeeID][0]}</td>
-                <td>{employeeMap && employeeMap[attendance.employeeID][1]}</td>
+                <td>{employeeName}</td>
+                <td>{employeeEmail}</td>
                 <td>{attendance.date+"/"+attendance.month+"/"+attendance.year}</td>
                 <td>{attendance.day}</td>
+                <td>{attendance.mode || 'Office'}</td>
+                <td>{attendance.distanceFromOffice ? `${attendance.distanceFromOffice} m` : '-'}</td>
                 <td>{attendance.present===true?"Present":""}</td>
                 </tr> 
-                )
+                )})
                }            
               </tbody>
           </table>

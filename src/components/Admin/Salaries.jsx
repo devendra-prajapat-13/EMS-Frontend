@@ -7,26 +7,25 @@ import Loading from '../Loading';
 const Salaries = () => {
   
   const history = useHistory();
-  const [employees, setEmployees] = useState();
-  const [employeeMap, setEmployeeMap] = useState();
-  const [selectedEmployee, setSelectedEmployee] = useState();
+  const [employees, setEmployees] = useState([]);
+  const [employeeMap, setEmployeeMap] = useState({});
+  const [selectedEmployee, setSelectedEmployee] = useState('');
   const [salaries, setSalaries] = useState();
 
   useEffect(()=>{
     let empObj = {};
     const fetchData = async () => {
       const res = await viewAllSalaries({});
-      const {data} = res;
-      setSalaries(data);
+      setSalaries(res?.data || []);
     }
 
     const fetchEmployees = async () => {
       const emps = await getEmployees();
       const leaders = await getLeaders();
-      emps.data.forEach(employee => empObj[employee.id] = [employee.name, employee.email]);
-      leaders.data.forEach(leader => empObj[leader.id] = [leader.name, leader.email]);
+      emps?.data?.forEach(employee => empObj[employee.id] = [employee.name, employee.email]);
+      leaders?.data?.forEach(leader => empObj[leader.id] = [leader.name, leader.email]);
       setEmployeeMap(empObj);
-      setEmployees([...emps.data,...leaders.data]);
+      setEmployees([...(emps?.data || []), ...(leaders?.data || [])]);
     }
 
     fetchData();
@@ -43,9 +42,12 @@ const Salaries = () => {
         obj["employeeID"] = selectedEmployee;
       }
       const res = await viewAllSalaries(obj);
-      const {data} = res;
-      setSalaries(data);
+      setSalaries(res?.data || []);
 
+  }
+
+  const getEmployeeInfo = (employeeID) => {
+    return employeeMap[employeeID] || ['Unknown Employee', 'Email not available'];
   }
 
   return (
@@ -70,8 +72,8 @@ const Salaries = () => {
             onChange={(e) => setSelectedEmployee(e.target.value)}
           >
             <option value="">Employees</option>
-            {employees?.map((employee) => (
-              <option key={employee._id} value={employee.id}>
+            {employees.map((employee) => (
+              <option key={employee.id} value={employee.id}>
                 {employee.name}
               </option>
             ))}
@@ -95,18 +97,19 @@ const Salaries = () => {
               
               <tbody className="sidebar-wrapper">
                {
-                 salaries?.map((salary,idx) => 
-                 
-                <tr className='hover-effect' onClick={()=>history.push(`salary/${salary._id}`)}> 
-                <td>{idx+1}</td>  
-                <td>{employeeMap && employeeMap[salary.employeeID][0]}</td>
-                <td>{employeeMap && employeeMap[salary.employeeID][1]}</td>
-                <td>{salary.salary}</td>
-                <td>{salary.bonus}</td>
-                </tr>
-               
-                 
-                )
+                 salaries?.filter((salary) => employeeMap[salary.employeeID])?.map((salary,idx) => {
+                  const [employeeName, employeeEmail] = getEmployeeInfo(salary.employeeID);
+
+                  return (
+                    <tr key={salary._id || idx} className='hover-effect' onClick={()=>history.push(`salary/${salary._id}`)}> 
+                    <td>{idx+1}</td>  
+                    <td>{employeeName}</td>
+                    <td>{employeeEmail}</td>
+                    <td>{salary.salary}</td>
+                    <td>{salary.bonus}</td>
+                    </tr>
+                  )
+                })
               }            
               </tbody>
           </table>
