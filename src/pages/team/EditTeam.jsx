@@ -3,11 +3,13 @@ import { useParams } from "react-router";
 import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import { getTeam, updateTeam } from "../../http";
-import { hasMinLength } from "../../utils/validation";
+import { hasMinLength, isValidImageFile } from "../../utils/validation";
+
+const DEFAULT_TEAM_IMAGE = '/assets/icons/team.png';
 
 const EditTeam = () =>
 {
-    const [imagePreview, setImagePreview] = useState('/assets/icons/team.png');
+    const [imagePreview, setImagePreview] = useState(DEFAULT_TEAM_IMAGE);
     const [formData,setFormData] = useState({
         name:'',
         description:'',
@@ -25,10 +27,16 @@ const EditTeam = () =>
             if(res.success)
             {
                 setFormData(res.data);
-                setImagePreview(res.data.image)
+                setImagePreview(res.data.image || DEFAULT_TEAM_IMAGE)
             }
         })();
     },[id])
+
+    const fallbackTeamImage = (e) => {
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = DEFAULT_TEAM_IMAGE;
+        setImagePreview(DEFAULT_TEAM_IMAGE);
+    }
 
     const inputEvent = (e) =>
     {
@@ -72,6 +80,13 @@ const EditTeam = () =>
     const captureImage = (e) =>
     {
         const file = e.target.files[0];
+        if(!file) return;
+        if(!isValidImageFile(file))
+        {
+            e.target.value = '';
+            return toast.error('Only JPG or PNG images up to 2MB are allowed');
+        }
+
         setFormData((old)=>
         {
             return{
@@ -107,7 +122,9 @@ const EditTeam = () =>
                         <div className="form-group col-md-12 text-center">
                             <div className="input-group justify-content-center">
                                 <input type="file" id='image' name='image' className="form-control d-none" onChange={captureImage} accept="image/*" />
-                                <label htmlFor='image'> <img className='rounded' src={imagePreview} width='120' alt="" /> </label>
+                                <label htmlFor='image' className="image-preview-label">
+                                    <img className='form-image-preview' src={imagePreview || DEFAULT_TEAM_IMAGE} onError={fallbackTeamImage} alt="Team preview" />
+                                </label>
                             </div>
                         </div>
 

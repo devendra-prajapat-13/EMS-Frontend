@@ -44,6 +44,10 @@ export const updateLeave = (id, data) => api.post(`admin/update-leave/${id}`, da
 export const assignSalary = data => api.post('admin/assign-employee-salary', data);
 export const updateSalary = data => api.post('admin/update-employee-salary', data);
 export const viewAllSalaries = data => api.post('admin/view-all-salary', data);
+export const getPayrollSummary = data => api.post('admin/payroll-summary', data);
+export const generatePayroll = data => api.post('admin/generate-payroll', data);
+export const markPayrollPaid = data => api.post('admin/payroll/mark-paid', data);
+export const getAdminPayrollHistory = data => api.post('admin/payroll-history', data);
 
 //Leader
 export const getMembers_Leader = () => api.get('/leader/team/members');
@@ -59,6 +63,8 @@ export const viewEmployeeAttendance = data => api.post('/employee/view-employee-
 export const applyforleave = data => api.post('/employee/apply-leave-application', data);
 export const viewLeaveApplications = data => api.post('/employee/view-leave-applications', data);
 export const viewEmployeeSalary = data => api.post('employee/view-salary', data);
+export const getEmployeePayrollHistory = data => api.post('employee/payroll-history', data);
+export const getEmployeePayrollBreakdown = data => api.post('employee/payroll-breakdown', data);
 
 api.interceptors.response.use((response) => {
     console.log("All Cookies", document.cookie);

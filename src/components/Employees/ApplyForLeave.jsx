@@ -78,11 +78,14 @@ const ApplyForLeave = () => {
                                 <div className="form-group col-md-4">
                                     <label>Leave Type</label>
                                     <select name='type' onChange={inputEvent} value={formData.type} className="form-control select2">
-                                        <option>Select</option>
+                                        <option value="">Select</option>
+                                        <option>Paid Leave</option>
+                                        <option>Unpaid Leave</option>
                                         <option>Sick Leave</option>
                                         <option>Casual Leave</option>
                                         <option>Emergency Leave</option>
                                         <option>Early Leave</option>
+                                        <option>Work From Home</option>
                                     </select>
                                 </div>
                                 <div className="form-group col-md-4">

@@ -16,29 +16,35 @@ const Attendance = () => {
   const [selectedYear, setSelectedYear] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedDay, setSelectedDay] = useState('');
+  const [attendanceMode, setAttendanceMode] = useState('Office');
   const [attendance, setAttendance] = useState();
+  const [isMarkingAttendance, setIsMarkingAttendance] = useState(false);
 
-  const years = [2020,2021,2022, 2023, 2024]; // Customize this as needed
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: currentYear - 2020 + 1 }, (_, index) => 2020 + index);
   const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
-  const monthDays = {
-    "January": 31,
-    "February": 28,
-    "March": 31,
-    "April": 30,
-    "May": 31,
-    "June": 30,
-    "July": 31,
-    "August": 31,
-    "September": 30,
-    "October": 31,
-    "November": 30,
-    "December": 31,
-  }
-  const numOfDays = monthDays[selectedMonth];
+  const selectedMonthNumber = selectedMonth ? months.findIndex(month => month===selectedMonth)+1 : '';
+  const numOfDays = selectedMonthNumber ? new Date(Number(selectedYear) || currentYear, selectedMonthNumber, 0).getDate() : 0;
   const days = Array.from({ length: numOfDays }, (_, index) => index + 1);
+
+  const getCurrentLocation = () => new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('Geolocation is not supported by this browser'));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => resolve({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      }),
+      () => reject(new Error('Please allow location permission to mark office attendance')),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  });
 
   useEffect(() => {
     const storedData = localStorage.getItem(user.id);
@@ -72,14 +78,44 @@ const Attendance = () => {
 
 
   const markAttendance = async () => {
-    const res = await markEmployeeAttendance({"employeeID": user.id});
-    const { success } = res;
-    if(success) {
-        toast.success(res.message);
-        const {newAttendance} = res;
-        const attendanceData = JSON.stringify(newAttendance);
-        localStorage.setItem(user.id, attendanceData);
-        setIsAttendanceMarked(true);
+    if (isAttendanceMarked || isMarkingAttendance) return;
+    setIsMarkingAttendance(true);
+    const payload = {"employeeID": user.id, mode: attendanceMode};
+
+    if (attendanceMode === 'Office') {
+      try {
+        const location = await getCurrentLocation();
+        payload.latitude = location.latitude;
+        payload.longitude = location.longitude;
+      }
+      catch (error) {
+        toast.error(error.message);
+        setIsMarkingAttendance(false);
+        return;
+      }
+    }
+
+    try {
+      const res = await markEmployeeAttendance(payload);
+      const { success } = res;
+      if(success) {
+          toast.success(res.message);
+          const {newAttendance} = res;
+          const attendanceData = JSON.stringify(newAttendance);
+          localStorage.setItem(user.id, attendanceData);
+          setAttendance((old) => {
+            const list = Array.isArray(old) ? old : [];
+            const exists = list.some((item) => item._id === newAttendance._id);
+            return exists ? list : [...list, newAttendance];
+          });
+          setIsAttendanceMarked(true);
+      }
+      else {
+          toast.error(res.message || 'Failed to mark attendance');
+      }
+    }
+    finally {
+      setIsMarkingAttendance(false);
     }
   }
 
@@ -92,7 +128,7 @@ const Attendance = () => {
         obj["year"] = selectedYear;
       }
       if(selectedMonth){
-        obj["month"] = months.findIndex(month => month===selectedMonth)+1;
+        obj["month"] = selectedMonthNumber;
       }
       if(selectedDay){
         obj["date"] = selectedDay;
@@ -111,11 +147,22 @@ const Attendance = () => {
               <div className="card">
                 <div className="card-header d-flex justify-content-between">
                   <h4>Attendance</h4>
-                  <button  className={`btn btn-lg ${isAttendanceMarked?"btn-secondary":"btn-primary"} btn-icon-split`} onClick={markAttendance}>{isAttendanceMarked?"Attendance Marked":"Mark Attendance"}</button>
+                  <button disabled={isAttendanceMarked || isMarkingAttendance} className={`btn btn-lg ${isAttendanceMarked?"btn-secondary":"btn-primary"} btn-icon-split`} onClick={markAttendance}>{isAttendanceMarked ? "Attendance Marked" : isMarkingAttendance ? "Marking..." : "Mark Attendance"}</button>
                 </div>
               </div>
         
-        <div className="d-flex justify-content-center w-100">
+        <div className="attendance-filter-row d-flex justify-content-center w-100">
+         <div className="col">
+          <select
+            className='form-control select2'
+            value={attendanceMode}
+            onChange={(e) => setAttendanceMode(e.target.value)}
+            disabled={isAttendanceMarked}
+          >
+            <option value="Office">Office</option>
+            <option value="Work From Home">Work From Home</option>
+          </select>
+        </div>
          
          <div className="col">
           <select
@@ -170,16 +217,20 @@ const Attendance = () => {
                     <th>#</th>
                     <th>Date</th>
                     <th>Day</th>
+                    <th>Mode</th>
+                    <th>Distance</th>
                     <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                {
                 attendance?.map((attendance,idx) => 
-                <tr> 
+                <tr key={attendance._id || idx}> 
                 <td>{idx+1}</td>  
                 <td>{attendance.date+"/"+attendance.month+"/"+attendance.year}</td>
                 <td>{attendance.day}</td>
+                <td>{attendance.mode || 'Office'}</td>
+                <td>{attendance.distanceFromOffice ? `${attendance.distanceFromOffice} m` : '-'}</td>
                 <td>{attendance.present===true?"Present":""}</td>
                 </tr> 
                 )

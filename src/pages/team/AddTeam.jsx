@@ -2,12 +2,14 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import { addTeam } from "../../http";
-import { hasMinLength } from "../../utils/validation";
+import { hasMinLength, isValidImageFile } from "../../utils/validation";
+
+const DEFAULT_TEAM_IMAGE = '/assets/icons/team.png';
 
 const AddTeam = () =>
 {
     const initialState = {name:'',description:'',image:''};
-    const [imagePreview, setImagePreview] = useState('/assets/icons/team.png');
+    const [imagePreview, setImagePreview] = useState(DEFAULT_TEAM_IMAGE);
     const [formData,setFormData] = useState(initialState);
 
     const inputEvent = (e) =>
@@ -26,10 +28,12 @@ const AddTeam = () =>
     {
         e.preventDefault();
 
-        const {name,description} = formData;
+        const {name,description,image} = formData;
         if(!name || !description) return toast.error('All Field Required');;
         if(!hasMinLength(name, 3)) return toast.error('Team name must be at least 3 characters');
         if(!hasMinLength(description, 3)) return toast.error('Description must be at least 3 characters');
+        if(!image) return toast.error('Please choose a team image');
+        if(!isValidImageFile(image)) return toast.error('Only JPG or PNG images up to 2MB are allowed');
 
         const fd = new FormData();
         Object.keys(formData).map((key)=>
@@ -40,7 +44,7 @@ const AddTeam = () =>
         if(res.success)
         {
             setFormData({...initialState});
-            setImagePreview('/assets/icons/team.png');
+            setImagePreview(DEFAULT_TEAM_IMAGE);
             toast.success(res.message);
         }
     }
@@ -48,6 +52,15 @@ const AddTeam = () =>
     const captureImage = (e) =>
     {
         const file = e.target.files[0];
+        if(!file) return;
+        if(!isValidImageFile(file))
+        {
+            e.target.value = '';
+            setFormData((old)=> ({...old, image:''}));
+            setImagePreview(DEFAULT_TEAM_IMAGE);
+            return toast.error('Only JPG or PNG images up to 2MB are allowed');
+        }
+
         setFormData((old)=>
         {
             return{
@@ -65,14 +78,14 @@ const AddTeam = () =>
         <>
         <div className="main-content">
         <section className="section">
-            <HeaderSection title='Add User'/>
+            <HeaderSection title='Add Team'/>
                 <div className="card">
                   <div className="card-body pr-5 pl-5 m-1">
                     <form className='row' onSubmit={onSubmit}>
                         <div className="form-group col-md-12 text-center">
                             <div className="input-group justify-content-center">
                                 <input type="file" id='image' name='image' className="form-control d-none" onChange={captureImage} accept="image/*" />
-                                <label htmlFor='image'> <img className='rounded' src={imagePreview} width='120' alt="" /> </label>
+                                <label htmlFor='image' className="image-preview-label"> <img className='form-image-preview' src={imagePreview} alt="Team preview" /> </label>
                             </div>
                         </div>
 

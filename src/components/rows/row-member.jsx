@@ -54,7 +54,7 @@ const RowMember = ({index,data}) =>
             <td><div className={`badge ${data.status==='Active' ? 'badge-primary' :'badge-danger'}`}>{data.status}</div></td>
             {
                 user.type==="Admin"?
-                (<td><button className='btn btn-danger' onClick={showDialog}><i className="fas fa-trash-alt"></i></button></td>)
+                (<td><button className='btn table-action-delete table-action-icon' onClick={showDialog}><i className="fas fa-trash-alt"></i></button></td>)
                 :
                 (<div></div>)
             }

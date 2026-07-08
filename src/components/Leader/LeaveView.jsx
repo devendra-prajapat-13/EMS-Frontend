@@ -67,9 +67,12 @@ const LeaveView = () => {
                   <label>Leave Type</label>
                   <select name='type' value={type} onChange={(e) => setType(e.target.value)} className="form-control select2">
                     <option value="">Select</option>
+                    <option value="Paid Leave">Paid Leave</option>
+                    <option value="Unpaid Leave">Unpaid Leave</option>
                     <option value="Sick Leave">Sick Leave</option>
                     <option value="Casual Leave">Casual Leave</option>
                     <option value="Emergency Leave">Emergency Leave</option>
+                    <option value="Work From Home">Work From Home</option>
                   </select>
                 </div>
                 <div className="form-group col-md-2">

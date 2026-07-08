@@ -71,17 +71,20 @@ const LeaveApplications = () => {
                 <div className="form-group col-md-2">
                   <label>Leave Type</label>
                   <select name='type' onChange={(e) => setType(e.target.value)} className="form-control select2">
-                    <option>Select</option>
+                    <option value="">Select</option>
+                    <option>Paid Leave</option>
+                    <option>Unpaid Leave</option>
                     <option>Sick Leave</option>
                     <option>Casual Leave</option>
                     <option>Emergency Leave</option>
                     <option>Early Leave</option>
+                    <option>Work From Home</option>
                   </select>
                 </div>
                 <div className="form-group col-md-2">
                   <label>Status</label>
                   <select name='type' onChange={(e) => setStatus(e.target.value)} className="form-control select2">
-                    <option>Select</option>
+                    <option value="">Select</option>
                     <option>Pending</option>
                     <option>Approved</option>
                     <option>Rejected</option>
@@ -145,4 +148,3 @@ const LeaveApplications = () => {
 }
 
 export default LeaveApplications;
-

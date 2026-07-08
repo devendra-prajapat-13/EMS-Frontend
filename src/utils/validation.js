@@ -12,3 +12,12 @@ export const isValidMobile = (mobile) => /^\d{10}$/.test(String(mobile || ''));
 export const isPositiveNumber = (value) => Number(value) > 0;
 
 export const hasMinLength = (value, length) => String(value || '').trim().length >= length;
+
+export const isValidImageFile = (file, maxSizeMb = 2) => {
+  if (!file) return false;
+
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+  const maxSize = maxSizeMb * 1024 * 1024;
+
+  return allowedTypes.includes(file.type) && file.size <= maxSize;
+};

@@ -5,7 +5,9 @@ import { toast } from "react-toastify";
 import HeaderSection from "../../components/HeaderSection";
 import { updateUser,getUser } from "../../http";
 import Modal from '../../components/modal/Modal';
-import { digitsOnly, hasMinLength, isValidEmail, isValidMobile } from "../../utils/validation";
+import { digitsOnly, hasMinLength, isValidEmail, isValidImageFile, isValidMobile } from "../../utils/validation";
+
+const DEFAULT_USER_IMAGE = '/assets/icons/user.png';
 
 const EditUser = () =>
 {
@@ -19,7 +21,7 @@ const EditUser = () =>
         profile:'',
         status:''
     };
-    const [imagePreview, setImagePreview] = useState('/assets/icons/user.png');
+    const [imagePreview, setImagePreview] = useState(DEFAULT_USER_IMAGE);
     const [formData,setFormData] = useState(initialState);
     const [showModal,setShowModal] = useState(false);
     const [updateFormData,setUpdatedFormData] = useState({});
@@ -85,6 +87,13 @@ const EditUser = () =>
     const captureImage = (e) =>
     {
         const file = e.target.files[0];
+        if(!file) return;
+        if(!isValidImageFile(file))
+        {
+            e.target.value = '';
+            return toast.error('Only JPG or PNG images up to 2MB are allowed');
+        }
+
         setFormData((old)=>
         {
             return{
@@ -119,7 +128,7 @@ const EditUser = () =>
                 <div className="row" style={{margin:'20px'}}>
                     <div className="col col-md-4">
                         <div className="input-group justify-content-center text-center">
-                            <img className='rounded' src={imagePreview} width='120' alt="" /> 
+                            <img className='form-image-preview' src={imagePreview || DEFAULT_USER_IMAGE} width='120' alt="User preview" /> 
                         </div>
                     </div>
                     <div className="col col-md-8">
@@ -164,7 +173,7 @@ const EditUser = () =>
                         <div className="form-group col-md-12 text-center">
                             <div className="input-group justify-content-center">
                                 <input type="file" id='profile' name='profile' className="form-control d-none" onChange={captureImage} accept="image/*" />
-                                <label htmlFor='profile'> <img className='rounded' src={imagePreview} width='120' alt="" /> </label>
+                                <label htmlFor='profile' className="image-preview-label"> <img className='form-image-preview' src={imagePreview || DEFAULT_USER_IMAGE} alt="User preview" /> </label>
                             </div>
                         </div>
 

@@ -12,8 +12,8 @@ const RowAdmin = ({index,data,onDelete}) =>
             <td><div className={`badge ${data.status==='Active' ? 'badge-primary' :'badge-danger'}`}>{data.status}</div></td>
             <td>
                 <div className="table-action-buttons">
-                    <NavLink to={`/admin/${data.id}`} className="btn btn-success">Detail</NavLink>
-                    <button type="button" onClick={() => onDelete(data)} className="btn btn-danger">Delete</button>
+                    <NavLink to={`/admin/${data.id}`} className="btn table-action-detail">Detail</NavLink>
+                    <button type="button" onClick={() => onDelete(data)} className="btn table-action-delete">Delete</button>
                 </div>
             </td>
         </tr>
