@@ -33,7 +33,9 @@ const LoginForm = () => {
       const res = await doLogin({ email, password });
       const { success } = res;
       if (!success) return toast.error(res?.message || 'Login failed');
-      dispatch(setAuth(res.user));
+      const loginAt = res.workSession?.loginTime ? new Date(res.workSession.loginTime).getTime() : Date.now();
+      localStorage.setItem('loginAt', loginAt);
+      dispatch(setAuth({ user: res.user, loginAt }));
     }
     catch (error) {
       toast.error('Unable to login. Please check if the backend server is running.');

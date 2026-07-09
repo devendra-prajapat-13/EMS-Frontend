@@ -14,7 +14,7 @@ const SalaryView = () => {
     const {id} = useParams();
     const [salary, setSalary] = useState();
     const [employee, setEmployee] = useState();
-    const initialState = {salary:'',bonus:'', reasonForBonus:''}
+    const initialState = {salary:'', basicSalary:'', bonus:'', reasonForBonus:''}
     const [formData,setFormData] = useState(initialState);
 
 
@@ -52,9 +52,11 @@ const SalaryView = () => {
     const onSubmit = async (e) =>
     {
         e.preventDefault();
-        const {salary, bonus, reasonForBonus} = formData;
-        if(!salary || !bonus || !reasonForBonus) return toast.error('All Field Required');
+        const {salary, basicSalary, bonus, reasonForBonus} = formData;
+        if(!salary || !basicSalary || !bonus || !reasonForBonus) return toast.error('All Field Required');
         if(!isPositiveNumber(salary)) return toast.error('Salary must be greater than 0');
+        if(!isPositiveNumber(basicSalary)) return toast.error('Basic salary must be greater than 0');
+        if(Number(basicSalary) > Number(salary)) return toast.error('Basic salary cannot be greater than total salary');
         if(Number(bonus) < 0) return toast.error('Bonus cannot be negative');
         if(!hasMinLength(reasonForBonus, 3)) return toast.error('Reason must be at least 3 characters');
         
@@ -108,9 +110,15 @@ const SalaryView = () => {
                           </td>
                           </tr>
                           <tr>
-                            <th>Salary</th>
+                            <th>Total Salary</th>
                             <td>
                              {salary?.salary}
+                          </td>
+                          </tr>
+                          <tr>
+                            <th>Basic Salary</th>
+                            <td>
+                             {salary?.basicSalary ?? salary?.salary}
                           </td>
                           </tr>
                           <tr>
@@ -145,8 +153,8 @@ const SalaryView = () => {
                     <form className='row' onSubmit={onSubmit} id='addUserForm'>
                         
 
-                        <div className="form-group col-md-6">
-                            <label>Enter Salary</label>
+                        <div className="form-group col-md-4">
+                            <label>Enter Total Salary</label>
                             <div className="input-group">
                                 <div className="input-group-prepend">
                                 <div className="input-group-text">
@@ -157,7 +165,19 @@ const SalaryView = () => {
                             </div>
                         </div>
 
-                        <div className="form-group col-md-6">
+                        <div className="form-group col-md-4">
+                            <label>Enter Basic Salary</label>
+                            <div className="input-group">
+                                <div className="input-group-prepend">
+                                <div className="input-group-text">
+                                    <i className="fas fa-pen"></i>
+                                </div>
+                                </div>
+                                <input onChange={inputEvent} value={formData.basicSalary} type="number" min="1" id='basicSalary' name='basicSalary' className="form-control"/>
+                            </div>
+                        </div>
+
+                        <div className="form-group col-md-4">
                             <label>Enter Bonus</label>
                             <div className="input-group">
                                 <div className="input-group-prepend">

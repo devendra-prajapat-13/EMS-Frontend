@@ -105,6 +105,7 @@ const Salary = () => {
                             <tr><th>Present Days</th><td>{breakdown.presentDays}</td><th>WFH Days</th><td>{breakdown.wfhDays}</td></tr>
                             <tr><th>Leave Taken</th><td>{breakdown.leaveTaken}</td><th>Available Leave Before</th><td>{breakdown.availableLeaveBefore}</td></tr>
                             <tr><th>Paid Leave Used</th><td>{breakdown.paidLeaveUsed}</td><th>Remaining Leave Balance</th><td>{breakdown.remainingLeaveBalance ?? breakdown.paidLeaveBalance}</td></tr>
+                            <tr><th>Paid Holidays</th><td>{breakdown.paidHolidayDays || 0}</td><th>Total Paid Days</th><td>{breakdown.totalPaidDays ?? breakdown.payableDays}</td></tr>
                             <tr><th>LOP Days</th><td>{breakdown.unpaidLeave}</td><th>Absent Days</th><td>{breakdown.absentDays}</td></tr>
                             <tr><th>Payable Days</th><td>{breakdown.payableDays}</td><th>Per Day Salary</th><td>{currency(breakdown.perDaySalary)}</td></tr>
                             <tr><th>Salary Deduction</th><td>{currency(breakdown.salaryDeduction)}</td><th>Final Salary</th><td>{currency(breakdown.finalSalary)}</td></tr>

@@ -18,7 +18,14 @@ export const useAutoLogin = () =>
                 if(res.status===200)
                 {
                     if(res.data.success)
-                        dispatch(setAuth(res.data.user));
+                    {
+                        const storedLoginAt = localStorage.getItem('loginAt');
+                        const loginAt = res.data.workSummary?.loginTime
+                            ? new Date(res.data.workSummary.loginTime).getTime()
+                            : storedLoginAt ? Number(storedLoginAt) : Date.now();
+                        if (!storedLoginAt || res.data.workSummary?.loginTime) localStorage.setItem('loginAt', loginAt);
+                        dispatch(setAuth({ user: res.data.user, loginAt }));
+                    }
                     setLoading(false)
                 }
                 else

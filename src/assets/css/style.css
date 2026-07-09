@@ -843,7 +843,7 @@ select.form-control:not([size]):not([multiple]) {
 }
 
 .card .card-body {
-  /* padding-top: 20px; */
+  padding-top: 20px;
   padding-bottom: 20px;
 }
 
@@ -1371,7 +1371,7 @@ select.form-control:not([size]):not([multiple]) {
 
 .table.table-md th,
 .table.table-md td {
-  padding: 10px 15px;
+  padding: 25px 15px;
 }
 
 .table.table-bordered td,
@@ -4077,7 +4077,7 @@ body.layout-3 .main-footer {
   position: relative;
   display: flex;
   align-items: center;
-  height: 50px;
+  height: 46px;
   padding: 0 20px;
   width: 100%;
   letter-spacing: .3px;

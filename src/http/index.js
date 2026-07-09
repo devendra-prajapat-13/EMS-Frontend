@@ -13,6 +13,7 @@ export const doLogin = data => api.post('/auth/login', data);
 export const forgotPassword = data => api.post('/auth/forgot', data);
 export const resetPassword = data => api.patch('/auth/reset', data);
 export const dLogout = () => api.get('/auth/logout');
+export const getTodayWorkSummary = () => api.get('/auth/work-session/today');
 
 //Admin
 export const getCounts = () => api.get('/admin/counts');
@@ -48,6 +49,11 @@ export const getPayrollSummary = data => api.post('admin/payroll-summary', data)
 export const generatePayroll = data => api.post('admin/generate-payroll', data);
 export const markPayrollPaid = data => api.post('admin/payroll/mark-paid', data);
 export const getAdminPayrollHistory = data => api.post('admin/payroll-history', data);
+export const addHoliday = data => api.post('/holidays', data);
+export const getHolidays = params => api.get('/holidays', { params });
+export const getHoliday = id => api.get(`/holidays/${id}`);
+export const updateHoliday = (id, data) => api.put(`/holidays/${id}`, data);
+export const deleteHoliday = id => api.delete(`/holidays/${id}`);
 
 //Leader
 export const getMembers_Leader = () => api.get('/leader/team/members');

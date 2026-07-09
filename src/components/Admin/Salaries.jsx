@@ -90,7 +90,8 @@ const Salaries = () => {
                     <th>#</th>
                     <th>Name</th>
                     <th>Email</th>
-                    <th>Salary</th>
+                    <th>Total Salary</th>
+                    <th>Basic Salary</th>
                     <th>Bonus</th>
                 </tr>
               </thead>
@@ -106,6 +107,7 @@ const Salaries = () => {
                     <td>{employeeName}</td>
                     <td>{employeeEmail}</td>
                     <td>{salary.salary}</td>
+                    <td>{salary.basicSalary ?? salary.salary}</td>
                     <td>{salary.bonus}</td>
                     </tr>
                   )

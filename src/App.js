@@ -40,6 +40,8 @@ import AssignSalary from './components/Admin/AssignSalary';
 import Salaries from './components/Admin/Salaries';
 import SalaryView from './components/Admin/Salary';
 import PayrollSummary from './components/Admin/PayrollSummary';
+import HolidayManagement from './components/Admin/HolidayManagement';
+import HolidayCalendar from './components/Employees/HolidayCalendar';
 import LeaderLeaveView from './components/Leader/LeaveView';
 import LeaderLeave from './components/Leader/Leave';
 
@@ -69,6 +71,9 @@ const App = () => {
         </EmployeeRoute>
         <EmployeeRoute exact path='/userSalary'>
           <Salary />
+        </EmployeeRoute>
+        <EmployeeRoute exact path='/holidayCalendar'>
+          <HolidayCalendar />
         </EmployeeRoute>
         <EmployeeRoute exact path='/userLeaveApplications'>
           <LeaveApplications />
@@ -126,6 +131,9 @@ const App = () => {
         </AdminRoute>
         <AdminRoute exact path='/payroll'>
           <PayrollSummary />
+        </AdminRoute>
+        <AdminRoute exact path='/holidays'>
+          <HolidayManagement />
         </AdminRoute>
         <AdminRoute exact path='/leaves/:id'>
           <Leave />

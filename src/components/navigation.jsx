@@ -1,8 +1,9 @@
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux";
 import { useHistory } from "react-router";
-import { NavLink, useLocation } from "react-router-dom";
-import { dLogout } from "../http";
+import { useLocation, Link } from "react-router-dom";
+import { dLogout, getTodayWorkSummary } from "../http";
 import { setAuth } from "../store/auth-slice";
 
 const getPageTitle = (pathname) => {
@@ -19,6 +20,7 @@ const getPageTitle = (pathname) => {
         { pattern: /^\/assignSalary$/, title: 'Assign Salary' },
         { pattern: /^\/salaries$/, title: 'Salaries' },
         { pattern: /^\/payroll$/, title: 'Payroll' },
+        { pattern: /^\/holidays$/, title: 'Holiday Management' },
         { pattern: /^\/members$/, title: 'Members' },
         { pattern: /^\/leader\/leaves$/, title: 'Team Leaves' },
         { pattern: /^\/leave\/.+$/, title: 'Leave Detail' },
@@ -36,6 +38,7 @@ const getPageTitle = (pathname) => {
         { pattern: /^\/applyforleave$/, title: 'Apply Leave' },
         { pattern: /^\/applyforwfh$/, title: 'Apply WFH' },
         { pattern: /^\/userSalary$/, title: 'Salary' },
+        { pattern: /^\/holidayCalendar$/, title: 'Holiday Calendar' },
         { pattern: /^\/userLeaveApplications$/, title: 'Leave Applications' },
     ];
 
@@ -43,28 +46,74 @@ const getPageTitle = (pathname) => {
     return match ? match.title : 'Dashboard';
 }
 
-const Navigation = () =>
-{
-    const {name,image} = useSelector((state)=>state.authSlice.user);
+const getLoginTimeText = (loginAt) => {
+    if (!loginAt) return 'Logged in just now';
+
+    const diffInMinutes = Math.floor((Date.now() - Number(loginAt)) / 60000);
+
+    if (diffInMinutes < 1) return 'Logged in just now';
+    if (diffInMinutes === 1) return 'Logged in 1 min ago';
+    if (diffInMinutes < 60) return `Logged in ${diffInMinutes} min ago`;
+
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    if (diffInHours === 1) return 'Logged in 1 hour ago';
+    if (diffInHours < 24) return `Logged in ${diffInHours} hours ago`;
+
+    const diffInDays = Math.floor(diffInHours / 24);
+    if (diffInDays === 1) return 'Logged in 1 day ago';
+    return `Logged in ${diffInDays} days ago`;
+}
+
+const formatDuration = (minutes) => {
+    const totalMinutes = Math.max(0, Number(minutes) || 0);
+    const hours = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    return `${hours}h ${mins}m`;
+}
+
+const canShowWorkingTime = (user) => user?.type === 'Employee' || user?.type === 'Leader';
+
+const Navigation = () => {
+    const { user, loginAt } = useSelector((state) => state.authSlice);
+    const { name, image } = user || {};
+    const [loginTimeText, setLoginTimeText] = useState(getLoginTimeText(loginAt));
     const dispatch = useDispatch();
     const history = useHistory();
     const { pathname } = useLocation();
     const pageTitle = getPageTitle(pathname);
+    const [workSummary, setWorkSummary] = useState({ loginTime: loginAt, totalMinutes: 0 });
 
-    const toggleSidebar = () =>
-    {
+    useEffect(() => {
+        setLoginTimeText(getLoginTimeText(loginAt));
+        const timer = setInterval(() => {
+            setLoginTimeText(getLoginTimeText(loginAt));
+        }, 60000);
+
+        return () => clearInterval(timer);
+    }, [loginAt]);
+
+    useEffect(() => {
+        const loadWorkSummary = async () => {
+            if (!canShowWorkingTime(user)) return;
+            const res = await getTodayWorkSummary();
+            if (res.success) setWorkSummary(res.data || {});
+        };
+
+        loadWorkSummary();
+        const timer = setInterval(loadWorkSummary, 60000);
+        return () => clearInterval(timer);
+    }, [user]);
+
+    const toggleSidebar = () => {
         const body = document.body;
         body.classList.remove('search-show', 'search-gone');
 
-        if(window.innerWidth <= 1024)
-        {
-            if(body.classList.contains('sidebar-show'))
-            {
+        if (window.innerWidth <= 1024) {
+            if (body.classList.contains('sidebar-show')) {
                 body.classList.remove('sidebar-show');
                 body.classList.add('sidebar-gone');
             }
-            else
-            {
+            else {
                 body.classList.remove('sidebar-gone');
                 body.classList.add('sidebar-show');
             }
@@ -74,111 +123,51 @@ const Navigation = () =>
         body.classList.toggle('sidebar-mini');
     }
 
-    const logout = async () =>
-    {
+    const logout = async () => {
         await dLogout();
+        localStorage.removeItem('loginAt');
         dispatch(setAuth(null))
         return history.push('/login');
     }
 
-    return(
+    return (
         <>
 
-        <div className="navbar-bg"></div>
+            <div className="navbar-bg"></div>
             <nav className="navbar navbar-expand-lg main-navbar">
                 <div className="form-inline mr-auto navbar-left-content">
-                <ul className="navbar-nav mr-3">
-                    <li>
-                        <button type="button" id='sidebarCollapse' onClick={toggleSidebar} className="nav-link nav-link-lg navbar-icon-button" aria-label="Toggle sidebar">
-                            <i className="fas fa-bars"></i>
-                        </button>
-                    </li>
-                </ul>
-                <div className="navbar-page-context">
-                    <div className="navbar-page-title">{pageTitle}</div>
-                    <div className="navbar-page-breadcrumb">Dashboard / {pageTitle}</div>
-                </div>
+                    <ul className="navbar-nav mr-3">
+                        <li>
+                            <button type="button" id='sidebarCollapse' onClick={toggleSidebar} className="nav-link nav-link-lg navbar-icon-button" aria-label="Toggle sidebar">
+                                <i className="fas fa-bars"></i>
+                            </button>
+                        </li>
+                    </ul>
+                    <div className="navbar-page-context">
+                        <div className="navbar-page-title">{pageTitle}</div>
+                        <div className="navbar-page-breadcrumb">Dashboard / {pageTitle}</div>
+                    </div>
                 </div>
                 <ul className="navbar-nav navbar-right">
-                <li className="dropdown dropdown-list-toggle"><a href='#' data-toggle="dropdown" className="nav-link notification-toggle nav-link-lg beep"><i className="far fa-bell"></i></a>
-                    <div className="dropdown-menu dropdown-list dropdown-menu-right">
-                    <div className="dropdown-header">Notifications
-                        <div className="float-right">
-                        <NavLink to='/'>Mark All As Read</NavLink>
+                    {canShowWorkingTime(user) && (
+                        <li className="nav-item navbar-working-time">
+                            <span className="navbar-working-time-label">Working Time</span>
+                            <span className="navbar-working-time-value">{formatDuration(workSummary.totalMinutes)}</span>
+                        </li>
+                    )}
+                    <li className="dropdown"><a href='#' data-toggle="dropdown" className="nav-link dropdown-toggle nav-link-lg nav-link-user">
+                        <img alt="" src={image} className="rounded-circle mr-1" />
+                        <div className="d-sm-none d-lg-inline-block">Hi, {name}</div></a>
+                        <div className="dropdown-menu dropdown-menu-right">
+                            <div className="dropdown-title navbar-login-title">{loginTimeText}</div>
+                            <Link to={`/admin/${user.id}`} className="dropdown-item has-icon">
+                                <i className="far fa-user"></i> Profile
+                            </Link>
+                            <Link to='/home' onClick={logout} className="dropdown-item has-icon text-danger">
+                                <i className="fas fa-sign-out-alt"></i> Logout
+                            </Link>
                         </div>
-                    </div>
-                    <div className="dropdown-list-content dropdown-list-icons">
-                        <NavLink to='/' className="dropdown-item dropdown-item-unread">
-                        <div className="dropdown-item-icon bg-primary text-white">
-                            <i className="fas fa-code"></i>
-                        </div>
-                        <div className="dropdown-item-desc">
-                            Template update is available now!
-                            <div className="time text-primary">2 Min Ago</div>
-                        </div>
-                        </NavLink>
-                        <NavLink to='/' className="dropdown-item">
-                        <div className="dropdown-item-icon bg-info text-white">
-                            <i className="far fa-user"></i>
-                        </div>
-                        <div className="dropdown-item-desc">
-                            <b>You</b> and <b>Dedik Sugiharto</b> are now friends
-                            <div className="time">10 Hours Ago</div>
-                        </div>
-                        </NavLink>
-                        <NavLink to='/' className="dropdown-item">
-                        <div className="dropdown-item-icon bg-success text-white">
-                            <i className="fas fa-check"></i>
-                        </div>
-                        <div className="dropdown-item-desc">
-                            <b>Kusnaedi</b> has moved task <b>Fix bug header</b> to <b>Done</b>
-                            <div className="time">12 Hours Ago</div>
-                        </div>
-                        </NavLink>
-                        <NavLink to='/' className="dropdown-item">
-                        <div className="dropdown-item-icon bg-danger text-white">
-                            <i className="fas fa-exclamation-triangle"></i>
-                        </div>
-                        <div className="dropdown-item-desc">
-                            Low disk space. Let's clean it!
-                            <div className="time">17 Hours Ago</div>
-                        </div>
-                        </NavLink>
-                        <NavLink to='/' className="dropdown-item">
-                        <div className="dropdown-item-icon bg-info text-white">
-                            <i className="fas fa-bell"></i>
-                        </div>
-                        <div className="dropdown-item-desc">
-                            Welcome to Stisla template!
-                            <div className="time">Yesterday</div>
-                        </div>
-                        </NavLink>
-                    </div>
-                    <div className="dropdown-footer text-center">
-                        <NavLink to='/'>View All <i className="fas fa-chevron-right"></i></NavLink>
-                    </div>
-                    </div>
-                </li>
-                <li className="dropdown"><a href='#' data-toggle="dropdown" className="nav-link dropdown-toggle nav-link-lg nav-link-user">
-                    <img alt="image" src={image} className="rounded-circle mr-1"/>
-                    <div className="d-sm-none d-lg-inline-block">Hi, {name}</div></a>
-                    <div className="dropdown-menu dropdown-menu-right">
-                    <div className="dropdown-title">Logged in 5 min ago</div>
-                    <NavLink to="features-profile.html" className="dropdown-item has-icon">
-                        <i className="far fa-user"></i> Profile
-                    </NavLink>
-                    <NavLink to="features-activities.html" className="dropdown-item has-icon">
-                        <i className="fas fa-bolt"></i> Activities
-                    </NavLink>
-                    <NavLink to="features-settings.html" className="dropdown-item has-icon">
-                        <i className="fas fa-cog"></i> Settings
-                    </NavLink>
-                    <div className="dropdown-divider"></div>
-                    <NavLink to='/' onClick={logout} className="dropdown-item has-icon text-danger">
-                        <i className="fas fa-sign-out-alt"></i> Logout
-                    </NavLink>
-                    </div>
-                </li>
+                    </li>
                 </ul>
             </nav>
         </>

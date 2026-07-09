@@ -17,6 +17,7 @@ const Attendance = () => {
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedDay, setSelectedDay] = useState('');
   const [attendanceMode, setAttendanceMode] = useState('Office');
+  const [attendanceStatus, setAttendanceStatus] = useState('Present');
   const [attendance, setAttendance] = useState();
   const [isMarkingAttendance, setIsMarkingAttendance] = useState(false);
 
@@ -80,9 +81,9 @@ const Attendance = () => {
   const markAttendance = async () => {
     if (isAttendanceMarked || isMarkingAttendance) return;
     setIsMarkingAttendance(true);
-    const payload = {"employeeID": user.id, mode: attendanceMode};
+    const payload = {"employeeID": user.id, mode: attendanceStatus === 'WFH' ? 'Work From Home' : attendanceMode, status: attendanceStatus};
 
-    if (attendanceMode === 'Office') {
+    if (payload.mode === 'Office' && ['Present', 'Half Day'].includes(attendanceStatus)) {
       try {
         const location = await getCurrentLocation();
         payload.latitude = location.latitude;
@@ -155,9 +156,24 @@ const Attendance = () => {
          <div className="col">
           <select
             className='form-control select2'
+            value={attendanceStatus}
+            onChange={(e) => setAttendanceStatus(e.target.value)}
+            disabled={isAttendanceMarked}
+          >
+            <option value="Present">Present</option>
+            <option value="Half Day">Half Day</option>
+            <option value="WFH">WFH</option>
+            <option value="Leave">Leave</option>
+            <option value="Absent">Absent</option>
+          </select>
+        </div>
+
+         <div className="col">
+          <select
+            className='form-control select2'
             value={attendanceMode}
             onChange={(e) => setAttendanceMode(e.target.value)}
-            disabled={isAttendanceMarked}
+            disabled={isAttendanceMarked || attendanceStatus === 'WFH' || attendanceStatus === 'Leave' || attendanceStatus === 'Absent'}
           >
             <option value="Office">Office</option>
             <option value="Work From Home">Work From Home</option>
@@ -231,7 +247,7 @@ const Attendance = () => {
                 <td>{attendance.day}</td>
                 <td>{attendance.mode || 'Office'}</td>
                 <td>{attendance.distanceFromOffice ? `${attendance.distanceFromOffice} m` : '-'}</td>
-                <td>{attendance.present===true?"Present":""}</td>
+                <td>{attendance.status || (attendance.mode === 'Work From Home' ? 'WFH' : attendance.present===true ? "Present" : "Absent")}</td>
                 </tr> 
                 )
                }            
