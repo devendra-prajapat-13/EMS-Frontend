@@ -1,10 +1,35 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { getTodayWorkSummary } from '../http';
+
+const formatClockTime = (value) => {
+  if (!value) return '-';
+  return new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+};
+
+const formatDuration = (minutes) => {
+  const totalMinutes = Math.max(0, Number(minutes) || 0);
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  return `${hours}h ${mins}m`;
+};
 
 
 const DashboardEmployee = () => {
   const {user} = useSelector(state => state.authSlice);
+  const [workSummary, setWorkSummary] = useState({ totalMinutes: 0 });
   console.log(user)
+
+  useEffect(() => {
+    const loadWorkSummary = async () => {
+      const res = await getTodayWorkSummary();
+      if (res.success) setWorkSummary(res.data || {});
+    };
+
+    loadWorkSummary();
+    const timer = setInterval(loadWorkSummary, 60000);
+    return () => clearInterval(timer);
+  }, []);
   
   return (
     <div className="main-content">
@@ -12,6 +37,17 @@ const DashboardEmployee = () => {
             <div className="card">
               <div className="card-header d-flex justify-content-between">
                 <h4>Welcome {user?.name}</h4>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="card-body row">
+                <div className="col-md-6">
+                  <strong>Logged In Since:</strong> {formatClockTime(workSummary.loginTime)}
+                </div>
+                <div className="col-md-6">
+                  <strong>Today's Working Time:</strong> {formatDuration(workSummary.totalMinutes)}
+                </div>
               </div>
             </div>
 

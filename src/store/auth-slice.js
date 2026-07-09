@@ -3,6 +3,7 @@
 const initialState = {
     isAuth:false,
     user:null,
+    loginAt:null,
     email:''
 }
 
@@ -12,12 +13,20 @@ export const authSlice = createSlice({
     reducers:{
         setAuth:(state,action)=>
         {
-            const user = action.payload;
-            if(user===null)
+            const payload = action.payload;
+            if(payload===null)
+            {
                 state.isAuth = false
+                state.user = null;
+                state.loginAt = null;
+                return;
+            }
             else
                 state.isAuth = true
+
+            const user = payload.user ? payload.user : payload;
             state.user = user;
+            state.loginAt = payload.loginAt || state.loginAt || Date.now();
         },
         setEmail:(state,action)=>
         {

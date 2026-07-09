@@ -172,12 +172,53 @@ body{
     margin-top: 3px;
 }
 
+.navbar-working-time {
+    align-items: flex-end;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+    justify-content: center;
+    line-height: 1.15;
+    margin-right: 12px;
+    min-width: 92px;
+    text-align: right;
+}
+
+.navbar-working-time-label {
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.navbar-working-time-value {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 2px;
+}
+
+.dropdown-menu .navbar-login-title {
+    color: #34395e !important;
+    font-family: "Nunito", "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.35;
+    padding: 14px 20px;
+    text-transform: none;
+}
+
 @media (max-width: 575.98px) {
     .navbar-page-title {
         font-size: 15px;
     }
 
     .navbar-page-breadcrumb {
+        display: none;
+    }
+
+    .navbar-working-time {
         display: none;
     }
 }
