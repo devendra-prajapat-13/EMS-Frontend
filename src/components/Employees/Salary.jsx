@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useHistory } from 'react-router-dom';
 import { getEmployeePayrollBreakdown, getEmployeePayrollHistory, viewEmployeeSalary } from '../../http';
 import { toast } from "react-toastify";
 import Loading from '../Loading';
@@ -7,6 +8,7 @@ import Loading from '../Loading';
 const currency = (value) => `Rs. ${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 const Salary = () => {
+  const routerHistory = useHistory();
   const {user} = useSelector(state => state.authSlice);
   const [salary, setSalary] = useState();
   const [history, setHistory] = useState([]);
@@ -128,6 +130,7 @@ const Salary = () => {
                             <th>Deduction</th>
                             <th>Status</th>
                             <th>Payment Date</th>
+                            <th>Salary Slip</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -139,6 +142,11 @@ const Salary = () => {
                               <td>{currency(item.salaryDeduction)}</td>
                               <td>{item.status}</td>
                               <td>{item.paymentDate ? new Date(item.paymentDate).toLocaleDateString() : '-'}</td>
+                              <td>
+                                {item.status === 'Paid' ? (
+                                  <button className="btn btn-sm btn-primary" onClick={() => routerHistory.push(`/salary-slip/${item._id}`)}>View Slip</button>
+                                ) : '-'}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
