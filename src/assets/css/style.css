@@ -1762,6 +1762,9 @@ h6 .badge {
 }
 
 .btn.btn-sm {
+  width: 100px;
+  height: 35px;
+  margin-top: -23px;
   padding: .10rem .4rem;
   font-size: 12px;
 }

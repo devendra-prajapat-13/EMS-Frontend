@@ -49,6 +49,7 @@ export const getPayrollSummary = data => api.post('admin/payroll-summary', data)
 export const generatePayroll = data => api.post('admin/generate-payroll', data);
 export const markPayrollPaid = data => api.post('admin/payroll/mark-paid', data);
 export const getAdminPayrollHistory = data => api.post('admin/payroll-history', data);
+export const getAdminPayrollSlip = id => api.get(`/admin/payroll-slip/${id}`);
 export const addHoliday = data => api.post('/holidays', data);
 export const getHolidays = params => api.get('/holidays', { params });
 export const getHoliday = id => api.get(`/holidays/${id}`);
@@ -71,6 +72,7 @@ export const viewLeaveApplications = data => api.post('/employee/view-leave-appl
 export const viewEmployeeSalary = data => api.post('employee/view-salary', data);
 export const getEmployeePayrollHistory = data => api.post('employee/payroll-history', data);
 export const getEmployeePayrollBreakdown = data => api.post('employee/payroll-breakdown', data);
+export const getEmployeePayrollSlip = id => api.get(`/employee/payroll-slip/${id}`);
 
 api.interceptors.response.use((response) => {
     console.log("All Cookies", document.cookie);

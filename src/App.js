@@ -42,6 +42,7 @@ import SalaryView from './components/Admin/Salary';
 import PayrollSummary from './components/Admin/PayrollSummary';
 import HolidayManagement from './components/Admin/HolidayManagement';
 import HolidayCalendar from './components/Employees/HolidayCalendar';
+import SalarySlip from './components/Payroll/SalarySlip';
 import LeaderLeaveView from './components/Leader/LeaveView';
 import LeaderLeave from './components/Leader/Leave';
 
@@ -90,6 +91,9 @@ const App = () => {
         <GuestRoute exact path='/forgot' >
           <Forgot />
         </GuestRoute>
+        <PayrollSlipRoute exact path='/salary-slip/:id'>
+          <SalarySlip />
+        </PayrollSlipRoute>
         <ProtectedRoute exact path='/home'>
           <Home />
         </ProtectedRoute>
@@ -278,6 +282,29 @@ const EmployeeRoute = ({ children, ...rest }) => {
   return (
     <Route {...rest} render={({ location }) => {
       return user && (user.type === 'Employee' || user.type === 'Leader') ? (
+        <>
+          <SideBar />
+          <Navigation />
+          {children}
+        </>) : (
+        <Redirect
+          to={{
+            pathname: '/',
+            state: {
+              from: location
+            }
+          }}
+        />
+      );
+    }} />
+  );
+}
+
+const PayrollSlipRoute = ({ children, ...rest }) => {
+  const { user } = useSelector((state) => state.authSlice);
+  return (
+    <Route {...rest} render={({ location }) => {
+      return user && ['Admin', 'Employee', 'Leader'].includes(user.type) ? (
         <>
           <SideBar />
           <Navigation />

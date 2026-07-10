@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useHistory } from 'react-router-dom';
 import { generatePayroll, getPayrollSummary, markPayrollPaid } from '../../http';
 import Loading from '../Loading';
 
 const currency = (value) => `Rs. ${Number(value || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 const PayrollSummary = () => {
+  const history = useHistory();
   const today = new Date();
   const [month, setMonth] = useState(today.getMonth() + 1);
   const [year, setYear] = useState(today.getFullYear());
@@ -90,7 +92,7 @@ const PayrollSummary = () => {
     });
 
     if (res.success) {
-      toast.success('Salary marked as paid');
+      toast.success('Salary marked as paid and salary slip generated');
       setPaymentForm({ employeeID: '', paymentMethod: 'Bank Transfer', paymentRemarks: '' });
       fetchPayroll();
     }
@@ -218,7 +220,13 @@ const PayrollSummary = () => {
                       </td>
                       <td style={{ minWidth: 260 }}>
                         {row.status === 'Paid' ? (
-                          <div>{row.paymentMethod || 'N/A'}<br />{row.paymentDate ? new Date(row.paymentDate).toLocaleDateString() : ''}</div>
+                          <div>
+                            {row.paymentMethod || 'N/A'}<br />
+                            {row.paymentDate ? new Date(row.paymentDate).toLocaleDateString() : ''}
+                            {row.payrollID && (
+                              <button className="btn btn-sm btn-primary ml-5" onClick={() => history.push(`/salary-slip/${row.payrollID}`)}>Slip</button>
+                            )}
+                          </div>
                         ) : (
                           <div className="d-flex">
                             <select
@@ -238,6 +246,7 @@ const PayrollSummary = () => {
                               onChange={(e) => setPaymentForm((old) => ({ ...old, employeeID: row.employeeID, paymentRemarks: e.target.value }))}
                             />
                             <button className="btn btn-success" onClick={() => onMarkPaid(row.employeeID)}>Paid</button>
+
                           </div>
                         )}
                       </td>

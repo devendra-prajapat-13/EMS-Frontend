@@ -32,6 +32,7 @@ const getPageTitle = (pathname) => {
         { pattern: /^\/edituser\/.+$/, title: 'Edit User' },
         { pattern: /^\/editteam\/.+$/, title: 'Edit Team' },
         { pattern: /^\/salary\/.+$/, title: 'Salary Detail' },
+        { pattern: /^\/salary-slip\/.+$/, title: 'Salary Slip' },
         { pattern: /^\/dashboardEmployee$/, title: 'Dashboard' },
         { pattern: /^\/userTeams$/, title: 'Teams' },
         { pattern: /^\/userAttendance$/, title: 'Attendance' },
